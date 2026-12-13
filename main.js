@@ -233,6 +233,7 @@
   });
 
   /* ---------------------------------------------------------- frame loop */
+  const scale = $('scale');
   const tilts = [...document.querySelectorAll('.tilt')].map((node) => ({ node, dir: Number(node.dataset.dir) || 1 }));
   const IDLE = 5;            // deg/s the dial drifts when nothing happens
   let angle = 0, omega = IDLE, sway = 0, reelAngle = 0;
@@ -250,6 +251,7 @@
       omega += (IDLE + vel * 0.2 - omega) * (1 - Math.exp(-dt * 2.6));
       angle += omega * dt;
       rings.forEach((r) => { r.node.style.transform = `rotate(${(angle * r.ratio).toFixed(3)}deg)`; });
+      scale.style.backgroundPositionX = `${(-angle * 2.4).toFixed(2)}px`;
 
       sway += (clamp(vel * 0.0022, -3.2, 3.2) - sway) * (1 - Math.exp(-dt * 4));
       tilts.forEach((t) => { t.node.style.transform = `rotate(${(sway * t.dir).toFixed(3)}deg)`; });

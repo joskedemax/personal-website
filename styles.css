@@ -8,6 +8,9 @@
   --muted: #646b6f;
   --line: rgba(20, 23, 26, 0.2);
   --signal: #f2470f;
+  --field: #f2470f;      /* the full-bleed colour field behind the intro */
+  --field-ink: #15120f;
+  --field-mark: #f4f5f2;
   --display: "Bricolage Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --gutter: clamp(20px, 5vw, 56px);
@@ -106,25 +109,34 @@ a:hover { color: var(--signal); }
 
 /* ---------- hero ---------- */
 main { padding: 0 var(--gutter); }
-.hero {
-  position: relative;
-  margin: 0 calc(var(--gutter) * -1);
-  padding: 100vw var(--gutter) 56px;
-  overflow: clip;
-}
+.field { position: relative; overflow: clip; background: var(--field); color: var(--field-ink); }
+.field .label, .field nav a, .field .mark { color: var(--field-ink); }
+.field a:hover { color: var(--field-ink); text-decoration: underline; }
+.field :focus-visible { outline-color: var(--field-ink); }
+.hero { position: relative; padding: 100vw var(--gutter) 44px; }
 .dial {
   position: absolute;
   top: -4vw;
   right: -34vw;
   width: 112vw;
-  color: var(--ink);
+  color: var(--field-ink);
 }
 .dial svg { display: block; width: 100%; height: auto; overflow: visible; }
 .dial .hair { stroke: currentColor; stroke-width: 1; fill: none; vector-effect: non-scaling-stroke; }
-.dial .soft { opacity: 0.45; }
+.dial .soft { opacity: 0.5; }
 .dial text { font-family: var(--mono); fill: currentColor; }
-.dial .sig { fill: var(--signal); stroke: none; }
+.dial .sig { fill: var(--field-mark); stroke: none; }
 .dial g { will-change: transform; }
+/* A linear tuning scale along the foot of the field; it slides as the dial turns. */
+.scale {
+  height: 30px;
+  background-image:
+    linear-gradient(to right, var(--field-ink) 1px, transparent 1px),
+    linear-gradient(to right, var(--field-ink) 1px, transparent 1px);
+  background-size: 8px 9px, 40px 20px;
+  background-repeat: repeat-x;
+  background-position: 0 100%, 0 100%;
+}
 
 .hero-text { position: relative; z-index: 2; display: grid; gap: 18px; max-width: 34rem; }
 h1 {
@@ -135,7 +147,7 @@ h1 {
   text-wrap: balance;
   margin-left: -0.04em;
 }
-.lede { font-size: clamp(1.15rem, 2.2vw, 1.4rem); line-height: 1.4; max-width: 24ch; color: var(--ink); }
+.lede { font-size: clamp(1.1rem, 1.9vw, 1.3rem); line-height: 1.42; max-width: 31ch; }
 
 /* ---------- sections ---------- */
 .row {
@@ -154,12 +166,31 @@ h2 {
   max-width: 20ch;
 }
 
-.spec { display: grid; border-bottom: 1px solid var(--line); max-width: 40rem; }
-.spec div {
-  display: grid; grid-template-columns: 8.5rem 1fr; gap: 16px; align-items: baseline;
-  padding: 13px 0; border-top: 1px solid var(--line);
+main > .row:first-child { border-top: 0; }
+
+/* Work and projects: stops along a line, swipeable when they outgrow the screen. */
+.track {
+  display: grid; grid-auto-flow: column; grid-auto-columns: min(78vw, 320px); gap: 0;
+  overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 12px;
+  margin-right: calc(var(--gutter) * -1);
 }
-.spec dt { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
+.stop {
+  position: relative; display: grid; gap: 14px; align-content: start;
+  padding: 18px 24px 0 0; border-top: 2px solid var(--ink); scroll-snap-align: start; min-width: 0;
+}
+.stop::before {
+  content: ""; position: absolute; top: -6px; left: 0; width: 10px; height: 10px;
+  border-radius: 50%; background: var(--ink);
+}
+.card {
+  display: grid; gap: 6px; align-content: start; min-height: 210px;
+  padding: 22px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--raised); color: var(--ink); text-decoration: none;
+}
+a.card:hover { color: var(--ink); border-color: var(--signal); }
+.card h3 { margin: 0; font-size: 1.9rem; font-weight: 600; line-height: 1; letter-spacing: -0.045em; overflow-wrap: anywhere; }
+.card .role { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--signal); }
+.card .desc { align-self: end; margin-top: auto; font-size: 0.95rem; line-height: 1.4; color: var(--muted); }
 
 .names { display: flex; flex-wrap: wrap; gap: 10px; }
 .names li {
@@ -243,7 +274,7 @@ h2 {
 
 /* ---------- wider screens ---------- */
 @media (min-width: 860px) {
-  .hero { padding: 150px var(--gutter) 170px; min-height: 660px; display: flex; align-items: center; }
+  .hero { padding: 120px var(--gutter) 130px; min-height: 660px; display: flex; align-items: center; }
   .dial { width: 760px; top: 50%; right: -190px; margin-top: -380px; }
   .row { grid-template-columns: 200px minmax(0, 1fr); gap: 32px; padding: 56px 0 110px; }
   .photos { grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
