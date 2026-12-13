@@ -1,0 +1,326 @@
+(() => {
+  'use strict';
+
+  const NS = 'http://www.w3.org/2000/svg';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (id) => document.getElementById(id);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  function el(name, attrs, parent) {
+    const n = document.createElementNS(NS, name);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  // A damped spring: gives the needle and the knob their slight analog overshoot.
+  function spring(stiffness, damping) {
+    return {
+      x: 0, v: 0, target: 0,
+      step(dt) {
+        if (reduce) { this.x = this.target; this.v = 0; return; }
+        const a = -stiffness * (this.x - this.target) - damping * this.v;
+        this.v += a * dt;
+        this.x += this.v * dt;
+      },
+    };
+  }
+
+  /* ---------------------------------------------------------------- dial */
+  const dial = $('dial');
+  const rings = [];
+  let bubble;
+  const bubbleX = spring(110, 11), bubbleY = spring(110, 11);
+  (function buildDial() {
+    el('circle', { class: 'hit', r: 300 }, dial);
+
+    // A: tick scale with degree numerals, read against the fixed pointer.
+    const a = el('g', {}, dial);
+    for (let i = 0; i < 180; i++) {
+      const major = i % 15 === 0;
+      const len = major ? 24 : i % 5 === 0 ? 14 : 7;
+      el('line', {
+        class: 'hair' + (major || i % 5 === 0 ? '' : ' soft'),
+        x1: 0, y1: -290, x2: 0, y2: -290 + len, transform: `rotate(${i * 2})`,
+      }, a);
+      if (major) {
+        const t = el('text', {
+          'font-size': 11, 'text-anchor': 'middle', 'letter-spacing': 1,
+          transform: `rotate(${i * 2}) translate(0 -250)`,
+        }, a);
+        t.textContent = String(i * 2).padStart(3, '0');
+      }
+    }
+    rings.push({ node: a, ratio: 1 });
+
+    // B: the name, running the other way.
+    const b = el('g', {}, dial);
+    el('circle', { class: 'hair soft', r: 214 }, b);
+    el('path', { id: 'dial-path', d: 'M0,-188 A188,188 0 1,1 -0.01,-188', fill: 'none' }, b);
+    const txt = el('text', { 'font-size': 12.5, textLength: 1174, lengthAdjust: 'spacing' }, b);
+    const tp = el('textPath', { href: '#dial-path' }, txt);
+    tp.textContent = 'JORIS VAN GENECHTEN · CALL ME JOS · '.repeat(3);
+    rings.push({ node: b, ratio: -0.55 });
+
+    // C: three long arcs and a fine dotted track.
+    const c = el('g', {}, dial);
+    el('circle', { class: 'hair', r: 150, 'stroke-dasharray': '214.16 100' }, c);
+    el('circle', { class: 'hair soft', r: 138, 'stroke-dasharray': '1 7.03' }, c);
+    rings.push({ node: c, ratio: 1.7 });
+
+    // D: a small orbit carrying the signal dot.
+    const d = el('g', {}, dial);
+    el('circle', { class: 'hair soft', r: 92 }, d);
+    el('line', { class: 'hair', x1: 0, y1: 84, x2: 0, y2: 100 }, d);
+    el('circle', { class: 'sig', r: 5.5, cy: -92 }, d);
+    rings.push({ node: d, ratio: -3.1 });
+
+    // Fixed parts: centre cross and the pointer the scale is read against.
+    el('line', { class: 'hair', x1: -16, y1: 0, x2: 16, y2: 0 }, dial);
+    el('line', { class: 'hair', x1: 0, y1: -16, x2: 0, y2: 16 }, dial);
+    el('polygon', { class: 'sig', points: '-320,-8 -320,8 -298,0' }, dial);
+
+    // A bubble, like the one in a spirit level, that leans toward the pointer.
+    el('circle', { class: 'hair', r: 26 }, dial);
+    bubble = el('circle', { class: 'sig', r: 6.5 }, dial);
+  })();
+
+  /* --------------------------------------------------------------- gauge */
+  const gauge = $('gauge');
+  const gaugeLabel = $('gauge-label');
+  const sections = [...document.querySelectorAll('[data-section]')];
+  const needle = spring(140, 13);
+  let needleNode;
+  (function buildGauge() {
+    el('path', { class: 'hair', d: arc(30, -120, 120) }, gauge);
+    sections.forEach((_, i) => {
+      const a = -120 + (240 * i) / (sections.length - 1);
+      el('line', { class: 'tick', x1: 0, y1: -30, x2: 0, y2: -24, transform: `rotate(${a})` }, gauge);
+    });
+    needleNode = el('line', { class: 'needle', x1: 0, y1: 7, x2: 0, y2: -22 }, gauge);
+    el('circle', { class: 'pin', r: 3 }, gauge);
+    needle.x = needle.target = -120;
+  })();
+
+  function arc(r, from, to) {
+    const p = (deg) => {
+      const t = ((deg - 90) * Math.PI) / 180;
+      return `${(r * Math.cos(t)).toFixed(2)},${(r * Math.sin(t)).toFixed(2)}`;
+    };
+    return `M${p(from)} A${r},${r} 0 ${to - from > 180 ? 1 : 0},1 ${p(to)}`;
+  }
+
+  /* ---------------------------------------------------------------- knob */
+  const HOBBIES = ['love to travel.', 'mountainbike.', 'climb.', 'ski & snowboard.', 'run marathons.', 'make music.'];
+  const DETENTS = [-125, -75, -25, 25, 75, 125];
+  const knob = $('knob');
+  const hobby = $('hobby');
+  const buttons = [...document.querySelectorAll('#detents button')];
+  const knobSpring = spring(230, 15);
+  let knobCap, nums = [], dots = [], selected = -1, swapTimer = 0;
+
+  (function buildKnob() {
+    el('path', { class: 'hair', d: arc(112, -125, 125), opacity: 0.5 }, knob);
+    DETENTS.forEach((a, i) => {
+      dots.push(el('circle', { class: 'dot', r: 2.5, cy: -112, transform: `rotate(${a})` }, knob));
+      const t = ((a - 90) * Math.PI) / 180;
+      const n = el('text', { class: 'num', x: 134 * Math.cos(t), y: 134 * Math.sin(t) }, knob);
+      n.textContent = String(i + 1);
+      nums.push(n);
+    });
+    el('circle', { class: 'cap', r: 92 }, knob);
+    knobCap = el('g', {}, knob);
+    for (let i = 0; i < 48; i++) {
+      el('line', { class: 'knurl', x1: 0, y1: -92, x2: 0, y2: -85, transform: `rotate(${i * 7.5})` }, knobCap);
+    }
+    el('circle', { class: 'hair', r: 70, opacity: 0.5 }, knobCap);
+    el('line', { class: 'pointer', x1: 0, y1: -34, x2: 0, y2: -78 }, knobCap);
+    knobSpring.x = knobSpring.target = DETENTS[0];
+  })();
+
+  function select(i, fromDrag) {
+    i = clamp(i, 0, DETENTS.length - 1);
+    if (!fromDrag) knobSpring.target = DETENTS[i];
+    if (i === selected) return;
+    selected = i;
+    if (fromDrag) { try { navigator.vibrate && navigator.vibrate(4); } catch (err) { /* no haptics */ } }
+    nums.forEach((n, k) => n.classList.toggle('on', k === i));
+    dots.forEach((n, k) => n.classList.toggle('on', k === i));
+    buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
+    knob.setAttribute('aria-valuenow', String(i + 1));
+    knob.setAttribute('aria-valuetext', HOBBIES[i].replace('.', ''));
+    clearTimeout(swapTimer);
+    if (reduce) { hobby.textContent = HOBBIES[i]; return; }
+    hobby.classList.add('swap');
+    swapTimer = setTimeout(() => {
+      hobby.textContent = HOBBIES[i];
+      hobby.classList.remove('swap');
+    }, 150);
+  }
+  const nearest = (angle) => DETENTS.reduce((best, a, i) => (Math.abs(a - angle) < Math.abs(DETENTS[best] - angle) ? i : best), 0);
+
+  let drag = null;
+  function pointerAngle(e) {
+    const r = knob.getBoundingClientRect();
+    return (Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180) / Math.PI;
+  }
+  knob.addEventListener('pointerdown', (e) => {
+    knob.setPointerCapture(e.pointerId);
+    drag = { last: pointerAngle(e), moved: 0, x: e.clientX, y: e.clientY };
+  });
+  knob.addEventListener('pointermove', (e) => {
+    if (!drag) return;
+    const a = pointerAngle(e);
+    let d = a - drag.last;
+    if (d > 180) d -= 360;
+    if (d < -180) d += 360;
+    drag.last = a;
+    drag.moved = Math.max(drag.moved, Math.hypot(e.clientX - drag.x, e.clientY - drag.y));
+    if (drag.moved < 5) return;
+    knobSpring.x = clamp(knobSpring.x + d, -140, 140);
+    knobSpring.target = knobSpring.x;
+    knobSpring.v = 0;
+    select(nearest(knobSpring.x), true);
+  });
+  const release = () => {
+    if (!drag) return;
+    const tapped = drag.moved < 5;
+    drag = null;
+    if (tapped) select((selected + 1) % DETENTS.length);
+    else knobSpring.target = DETENTS[nearest(knobSpring.x)];
+  };
+  knob.addEventListener('pointerup', release);
+  knob.addEventListener('pointercancel', release);
+  knob.addEventListener('keydown', (e) => {
+    const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1 }[e.key];
+    if (e.key === 'Home') select(0);
+    else if (e.key === 'End') select(DETENTS.length - 1);
+    else if (step) select(selected + step);
+    else return;
+    e.preventDefault();
+  });
+  buttons.forEach((b, i) => b.addEventListener('click', () => select(i)));
+  select(0);
+  hobby.classList.remove('swap');
+  hobby.textContent = HOBBIES[0];
+  clearTimeout(swapTimer);
+
+  /* --------------------------------------------------------------- reels */
+  const reels = $('reels');
+  const reelNodes = [];
+  let reelSpeed = 22;
+  (function buildReels() {
+    el('path', { class: 'hair', d: 'M100,150 L300,150' }, reels);
+    [[100, 26], [300, 12]].forEach(([cx, wound]) => {
+      const g = el('g', { transform: `translate(${cx} 80)` }, reels);
+      el('circle', { class: 'tape', r: 30 + wound / 2, 'stroke-width': wound }, g);
+      el('circle', { class: 'hair', r: 70 }, g);
+      const spin = el('g', {}, g);
+      for (let i = 0; i < 3; i++) {
+        el('line', { class: 'hair', x1: 0, y1: -18, x2: 0, y2: -66, transform: `rotate(${i * 120})` }, spin);
+        el('circle', { class: 'hair', r: 9, cy: -44, transform: `rotate(${i * 120 + 60})` }, spin);
+      }
+      el('circle', { class: 'hub', r: 18 }, spin);
+      el('circle', { class: 'sig', r: 3, cy: -10 }, spin);
+      reelNodes.push(spin);
+    });
+  })();
+
+  const loadBtn = $('load-player');
+  loadBtn.addEventListener('click', () => {
+    const box = $('player');
+    const frame = document.createElement('iframe');
+    frame.title = 'SoundCloud player: joskedemax';
+    frame.allow = 'autoplay';
+    frame.loading = 'lazy';
+    frame.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent('https://soundcloud.com/joskedemax') +
+      '&color=%23f2470f&auto_play=false&hide_related=true&show_comments=false&show_reposts=false&show_teaser=false&visual=false';
+    box.appendChild(frame);
+    box.hidden = false;
+    loadBtn.hidden = true;
+    reelSpeed = 110;
+  });
+
+  /* ---------------------------------------------------------- frame loop */
+  const scale = $('scale');
+  const tilts = [...document.querySelectorAll('.tilt')].map((node) => ({ node, dir: Number(node.dataset.dir) || 1 }));
+  const IDLE = 5;            // deg/s the dial drifts when nothing happens
+  let angle = 0, omega = IDLE, sway = 0, reelAngle = 0;
+  let lastY = scrollY, lastT = performance.now(), current = '';
+
+// Grab the dial and spin it; let go and it coasts.
+  let spin = null;
+  const dialCentre = () => { const r = dial.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; };
+  const dialAngle = (e) => { const [cx, cy] = dialCentre(); return (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI; };
+  dial.addEventListener('pointerdown', (e) => {
+    dial.setPointerCapture(e.pointerId);
+    spin = { last: dialAngle(e), t: performance.now(), w: 0 };
+  });
+  dial.addEventListener('pointermove', (e) => {
+    if (!spin) return;
+    const a = dialAngle(e), t = performance.now();
+    let d = a - spin.last;
+    if (d > 180) d -= 360;
+    if (d < -180) d += 360;
+    spin.w = spin.w * 0.6 + (d / Math.max(0.004, (t - spin.t) / 1000)) * 0.4;
+    spin.last = a; spin.t = t;
+    angle += d;
+  });
+  const letGo = () => {
+    if (!spin) return;
+    omega = performance.now() - spin.t < 120 ? clamp(spin.w, -900, 900) : 0;
+    spin = null;
+  };
+  dial.addEventListener('pointerup', letGo);
+  dial.addEventListener('pointercancel', letGo);
+  addEventListener('pointermove', (e) => {
+    const [cx, cy, w] = dialCentre();
+    const dx = e.clientX - cx, dy = e.clientY - cy, dist = Math.hypot(dx, dy) || 1;
+    const reach = Math.min(17, dist / (w / 644) / 18);   // in dial units, capped inside the ring
+    bubbleX.target = (dx / dist) * reach;
+    bubbleY.target = (dy / dist) * reach;
+  }, { passive: true });
+
+    function frame(now) {
+    const dt = Math.min(0.05, (now - lastT) / 1000) || 0.016;
+    lastT = now;
+    const y = scrollY;
+    const vel = (y - lastY) / dt;      // px/s, signed
+    lastY = y;
+
+    // Flywheel: scrolling or a flick pushes it, friction eases it back to its idle drift.
+    if (!reduce && !spin) {
+      const friction = Math.abs(vel) > 1 ? 2.6 : 1.1;
+      omega += (IDLE + vel * 0.2 - omega) * (1 - Math.exp(-dt * friction));
+      angle += omega * dt;
+    }
+    rings.forEach((r) => { r.node.style.transform = `rotate(${(angle * r.ratio).toFixed(3)}deg)`; });
+    scale.style.backgroundPositionX = `${(-angle * 2.4).toFixed(2)}px`;
+    bubbleX.step(dt); bubbleY.step(dt);
+    bubble.style.transform = `translate(${bubbleX.x.toFixed(2)}px, ${bubbleY.x.toFixed(2)}px)`;
+
+    if (!reduce) {
+      sway += (clamp(vel * 0.0022, -3.2, 3.2) - sway) * (1 - Math.exp(-dt * 4));
+      tilts.forEach((t) => { t.node.style.transform = `rotate(${(sway * t.dir).toFixed(3)}deg)`; });
+
+      reelAngle += reelSpeed * dt;
+      reelNodes.forEach((n) => { n.style.transform = `rotate(${reelAngle.toFixed(2)}deg)`; });
+    }
+
+    // Scroll gauge.
+    const max = document.documentElement.scrollHeight - innerHeight;
+    needle.target = -120 + 240 * (max > 0 ? clamp(y / max, 0, 1) : 0);
+    needle.step(dt);
+    needleNode.style.transform = `rotate(${needle.x.toFixed(2)}deg)`;
+    let name = sections[0].dataset.section;
+    for (const s of sections) if (s.getBoundingClientRect().top < innerHeight * 0.45) name = s.dataset.section;
+    if (name !== current) { current = name; gaugeLabel.textContent = name; }
+
+    // Knob.
+    if (!drag) knobSpring.step(dt);
+    knobCap.style.transform = `rotate(${knobSpring.x.toFixed(2)}deg)`;
+
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+})();
