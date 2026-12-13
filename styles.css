@@ -7,8 +7,8 @@
   --ink: #14171a;
   --muted: #646b6f;
   --line: rgba(20, 23, 26, 0.2);
-  --signal: #f2470f;
-  --field: #f2470f;      /* the full-bleed colour field behind the intro */
+  --signal: #d9611a;      /* a deeper cut of the field colour, for text and pointers */
+  --field: #e47127;      /* Pantone 16-1255 Russet Orange, the colour of a tree in the fall */
   --field-ink: #15120f;
   --field-mark: #f4f5f2;
   --display: "Bricolage Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -23,7 +23,7 @@
     --ink: #e8eae7;
     --muted: #8d9498;
     --line: rgba(232, 234, 231, 0.2);
-    --signal: #ff5a24;
+    --signal: #ee7f33;
     color-scheme: dark;
   }
 }
@@ -33,7 +33,7 @@
   --ink: #e8eae7;
   --muted: #8d9498;
   --line: rgba(232, 234, 231, 0.2);
-  --signal: #ff5a24;
+  --signal: #ee7f33;
   color-scheme: dark;
 }
 
