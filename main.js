@@ -29,7 +29,11 @@
   /* ---------------------------------------------------------------- dial */
   const dial = $('dial');
   const rings = [];
+  let bubble;
+  const bubbleX = spring(110, 11), bubbleY = spring(110, 11);
   (function buildDial() {
+    el('circle', { class: 'hit', r: 300 }, dial);
+
     // A: tick scale with degree numerals, read against the fixed pointer.
     const a = el('g', {}, dial);
     for (let i = 0; i < 180; i++) {
@@ -75,6 +79,10 @@
     el('line', { class: 'hair', x1: -16, y1: 0, x2: 16, y2: 0 }, dial);
     el('line', { class: 'hair', x1: 0, y1: -16, x2: 0, y2: 16 }, dial);
     el('polygon', { class: 'sig', points: '-320,-8 -320,8 -298,0' }, dial);
+
+    // A bubble, like the one in a spirit level, that leans toward the pointer.
+    el('circle', { class: 'hair', r: 26 }, dial);
+    bubble = el('circle', { class: 'sig', r: 6.5 }, dial);
   })();
 
   /* --------------------------------------------------------------- gauge */
@@ -103,8 +111,8 @@
   }
 
   /* ---------------------------------------------------------------- knob */
-  const HOBBIES = ['love to travel.', 'mountainbike.', 'climb.', 'ski & snowboard.', 'make music.'];
-  const DETENTS = [-120, -60, 0, 60, 120];
+  const HOBBIES = ['love to travel.', 'mountainbike.', 'climb.', 'ski & snowboard.', 'run marathons.', 'make music.'];
+  const DETENTS = [-125, -75, -25, 25, 75, 125];
   const knob = $('knob');
   const hobby = $('hobby');
   const buttons = [...document.querySelectorAll('#detents button')];
@@ -112,7 +120,7 @@
   let knobCap, nums = [], dots = [], selected = -1, swapTimer = 0;
 
   (function buildKnob() {
-    el('path', { class: 'hair', d: arc(112, -120, 120), opacity: 0.5 }, knob);
+    el('path', { class: 'hair', d: arc(112, -125, 125), opacity: 0.5 }, knob);
     DETENTS.forEach((a, i) => {
       dots.push(el('circle', { class: 'dot', r: 2.5, cy: -112, transform: `rotate(${a})` }, knob));
       const t = ((a - 90) * Math.PI) / 180;
@@ -135,6 +143,7 @@
     if (!fromDrag) knobSpring.target = DETENTS[i];
     if (i === selected) return;
     selected = i;
+    if (fromDrag) { try { navigator.vibrate && navigator.vibrate(4); } catch (err) { /* no haptics */ } }
     nums.forEach((n, k) => n.classList.toggle('on', k === i));
     dots.forEach((n, k) => n.classList.toggle('on', k === i));
     buttons.forEach((b, k) => b.setAttribute('aria-pressed', String(k === i)));
@@ -239,20 +248,58 @@
   let angle = 0, omega = IDLE, sway = 0, reelAngle = 0;
   let lastY = scrollY, lastT = performance.now(), current = '';
 
-  function frame(now) {
+// Grab the dial and spin it; let go and it coasts.
+  let spin = null;
+  const dialCentre = () => { const r = dial.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; };
+  const dialAngle = (e) => { const [cx, cy] = dialCentre(); return (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI; };
+  dial.addEventListener('pointerdown', (e) => {
+    dial.setPointerCapture(e.pointerId);
+    spin = { last: dialAngle(e), t: performance.now(), w: 0 };
+  });
+  dial.addEventListener('pointermove', (e) => {
+    if (!spin) return;
+    const a = dialAngle(e), t = performance.now();
+    let d = a - spin.last;
+    if (d > 180) d -= 360;
+    if (d < -180) d += 360;
+    spin.w = spin.w * 0.6 + (d / Math.max(0.004, (t - spin.t) / 1000)) * 0.4;
+    spin.last = a; spin.t = t;
+    angle += d;
+  });
+  const letGo = () => {
+    if (!spin) return;
+    omega = performance.now() - spin.t < 120 ? clamp(spin.w, -900, 900) : 0;
+    spin = null;
+  };
+  dial.addEventListener('pointerup', letGo);
+  dial.addEventListener('pointercancel', letGo);
+  addEventListener('pointermove', (e) => {
+    const [cx, cy, w] = dialCentre();
+    const dx = e.clientX - cx, dy = e.clientY - cy, dist = Math.hypot(dx, dy) || 1;
+    const reach = Math.min(17, dist / (w / 644) / 18);   // in dial units, capped inside the ring
+    bubbleX.target = (dx / dist) * reach;
+    bubbleY.target = (dy / dist) * reach;
+  }, { passive: true });
+
+    function frame(now) {
     const dt = Math.min(0.05, (now - lastT) / 1000) || 0.016;
     lastT = now;
     const y = scrollY;
     const vel = (y - lastY) / dt;      // px/s, signed
     lastY = y;
 
-    // Flywheel: scrolling pushes it, friction eases it back to its idle drift.
-    if (!reduce) {
-      omega += (IDLE + vel * 0.2 - omega) * (1 - Math.exp(-dt * 2.6));
+    // Flywheel: scrolling or a flick pushes it, friction eases it back to its idle drift.
+    if (!reduce && !spin) {
+      const friction = Math.abs(vel) > 1 ? 2.6 : 1.1;
+      omega += (IDLE + vel * 0.2 - omega) * (1 - Math.exp(-dt * friction));
       angle += omega * dt;
-      rings.forEach((r) => { r.node.style.transform = `rotate(${(angle * r.ratio).toFixed(3)}deg)`; });
-      scale.style.backgroundPositionX = `${(-angle * 2.4).toFixed(2)}px`;
+    }
+    rings.forEach((r) => { r.node.style.transform = `rotate(${(angle * r.ratio).toFixed(3)}deg)`; });
+    scale.style.backgroundPositionX = `${(-angle * 2.4).toFixed(2)}px`;
+    bubbleX.step(dt); bubbleY.step(dt);
+    bubble.style.transform = `translate(${bubbleX.x.toFixed(2)}px, ${bubbleY.x.toFixed(2)}px)`;
 
+    if (!reduce) {
       sway += (clamp(vel * 0.0022, -3.2, 3.2) - sway) * (1 - Math.exp(-dt * 4));
       tilts.forEach((t) => { t.node.style.transform = `rotate(${(sway * t.dir).toFixed(3)}deg)`; });
 

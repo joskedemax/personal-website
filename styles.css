@@ -127,6 +127,10 @@ main { padding: 0 var(--gutter); }
 .dial text { font-family: var(--mono); fill: currentColor; }
 .dial .sig { fill: var(--field-mark); stroke: none; }
 .dial g { will-change: transform; }
+.dial .hit { fill: transparent; stroke: none; pointer-events: all; }
+#dial { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+#dial:active { cursor: grabbing; }
+.field .lede a { text-decoration: underline; }
 /* A linear tuning scale along the foot of the field; it slides as the dial turns. */
 .scale {
   height: 30px;
@@ -188,6 +192,11 @@ main > .row:first-child { border-top: 0; }
   background: var(--raised); color: var(--ink); text-decoration: none;
 }
 a.card:hover { color: var(--ink); border-color: var(--signal); }
+.stop::before { transition: transform 0.25s cubic-bezier(.3,1.6,.5,1), background 0.2s; }
+.stop:hover::before { transform: scale(1.5); background: var(--signal); }
+.card .go { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em; text-decoration: underline; text-underline-offset: 0.25em; }
+.btn, .detents button { transition: transform 0.12s ease, color 0.2s, border-color 0.2s, background 0.2s; }
+.btn:active, .detents button:active { transform: scale(0.96); }
 .links { display: flex; gap: 20px; }
 .card h3 { margin: 0; font-size: 1.9rem; font-weight: 600; line-height: 1; letter-spacing: -0.045em; overflow-wrap: anywhere; }
 .card .role { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--signal); }
@@ -211,6 +220,8 @@ a.card:hover { color: var(--ink); border-color: var(--signal); }
   color: var(--ink); border-radius: 50%;
 }
 #knob:active { cursor: grabbing; }
+#knob:focus { outline: none; }
+#knob:focus-visible { outline: 2px solid var(--signal); outline-offset: 4px; }
 #knob .hair { stroke: currentColor; stroke-width: 1; fill: none; }
 #knob .cap { fill: var(--raised); stroke: currentColor; stroke-width: 1; }
 #knob .knurl { stroke: currentColor; stroke-width: 1; opacity: 0.5; }
