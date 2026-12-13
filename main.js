@@ -248,7 +248,77 @@
   let angle = 0, omega = IDLE, sway = 0, reelAngle = 0;
   let lastY = scrollY, lastT = performance.now(), current = '';
 
-// Grab the dial and spin it; let go and it coasts.
+/* ------------------------------------------------------ balloon string */
+  // Each work entry is a knot on one string. Knots pull on their neighbours,
+  // so a nudge anywhere travels along the string and dies out.
+  const track = document.querySelector('.track');
+  const stops = [...track.querySelectorAll('.stop')];
+  const RAIL = 12, KNOT_Y = 20.5, N = stops.length;
+  const ropeX = new Array(N + 1).fill(0), ropeV = new Array(N + 1).fill(0), ropeY = new Array(N + 1).fill(0);
+  const stringSvg = el('svg', { class: 'string', 'aria-hidden': 'true' });
+  track.prepend(stringSvg);
+  const stringPath = el('path', { class: 'hair' }, stringSvg);
+  const knots = stops.map(() => el('circle', { class: 'knot', r: 3 }, stringSvg));
+  const weight = el('circle', { class: 'knot', r: 2 }, stringSvg);
+  const balloon = el('g', {}, stringSvg);
+  el('ellipse', { class: 'sig', rx: 22, ry: 27, cy: -33 }, balloon);
+  el('polygon', { class: 'sig', points: '-4.5,0 4.5,0 0,-7' }, balloon);
+  el('path', { class: 'shine', d: 'M-12,-44 A15,19 0 0 1 -3,-53' }, balloon);
+
+  function measureRope() {
+    ropeY[0] = 70;
+    stops.forEach((s, i) => { ropeY[i + 1] = s.offsetTop + KNOT_Y; });
+  }
+  measureRope();
+  if ('ResizeObserver' in window) new ResizeObserver(measureRope).observe(track);
+
+  function stepRope(dt, vel, t) {
+    if (!reduce) {
+      for (let i = 0; i <= N; i++) {
+        const lift = i === 0 ? 1.8 : 1;                       // the balloon catches more air
+        const breeze = (5 * Math.sin(t * 0.7 + i * 0.9) + 2.5 * Math.sin(t * 1.3 + i * 1.7)) * lift;
+        const left = i > 0 ? ropeX[i - 1] : ropeX[i], right = i < N ? ropeX[i + 1] : ropeX[i];
+        const a = 6 * (breeze - ropeX[i]) + 34 * (left + right - 2 * ropeX[i]) - 3 * ropeV[i]
+                  - vel * 0.014 * (1.4 - i / (N + 1));       // scrolling drags the top most
+        ropeV[i] += a * dt;
+      }
+      for (let i = 0; i <= N; i++) ropeX[i] = clamp(ropeX[i] + ropeV[i] * dt, -30, 30);
+    }
+    const bob = reduce ? 0 : 3 * Math.sin(t * 0.9);
+    const pts = ropeX.map((x, i) => [RAIL + x, ropeY[i] + (i === 0 ? bob : 0)]);
+    const tail = [RAIL + ropeX[N] + (ropeX[N] - ropeX[N - 1]) * 0.8, ropeY[N] + 30];
+    pts.push(tail);
+    let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+    for (let i = 0; i < pts.length - 1; i++) {                // Catmull-Rom, so the line passes through every knot
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      d += ` C${(p1[0] + (p2[0] - p0[0]) / 6).toFixed(1)},${(p1[1] + (p2[1] - p0[1]) / 6).toFixed(1)}`
+         + ` ${(p2[0] - (p3[0] - p1[0]) / 6).toFixed(1)},${(p2[1] - (p3[1] - p1[1]) / 6).toFixed(1)}`
+         + ` ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+    }
+    stringPath.setAttribute('d', d);
+    balloon.setAttribute('transform', `translate(${pts[0][0].toFixed(1)} ${pts[0][1].toFixed(1)}) rotate(${clamp((ropeX[0] - ropeX[1]) * 0.9, -14, 14).toFixed(1)})`);
+    weight.setAttribute('cx', tail[0].toFixed(1)); weight.setAttribute('cy', tail[1].toFixed(1));
+    stops.forEach((s, i) => {
+      const x = ropeX[i + 1];
+      knots[i].setAttribute('cx', (RAIL + x).toFixed(1)); knots[i].setAttribute('cy', ropeY[i + 1].toFixed(1));
+      s.style.transform = `translateX(${x.toFixed(2)}px) rotate(${clamp((ropeX[i] - x) * 0.09, -1.6, 1.6).toFixed(2)}deg)`;
+    });
+  }
+  // Brushing past the string with the pointer plucks the nearest knot.
+  track.addEventListener('pointermove', (e) => {
+    if (reduce || !e.movementX) return;
+    const r = track.getBoundingClientRect();
+    const px = e.clientX - r.left, py = e.clientY - r.top;
+    if (px > 140) return;
+    let best = 0;
+    for (let i = 1; i <= N; i++) if (Math.abs(ropeY[i] - py) < Math.abs(ropeY[best] - py)) best = i;
+    ropeV[best] = clamp(ropeV[best] + e.movementX * 5, -260, 260);
+  }, { passive: true });
+  stops.forEach((s, i) => s.addEventListener('pointerenter', () => {
+    if (!reduce) ropeV[i + 1] += (ropeX[i + 1] > 0 ? -1 : 1) * 70;
+  }));
+
+  // Grab the dial and spin it; let go and it coasts.
   let spin = null;
   const dialCentre = () => { const r = dial.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2, r.width]; };
   const dialAngle = (e) => { const [cx, cy] = dialCentre(); return (Math.atan2(e.clientY - cy, e.clientX - cx) * 180) / Math.PI; };
@@ -319,6 +389,8 @@
     // Knob.
     if (!drag) knobSpring.step(dt);
     knobCap.style.transform = `rotate(${knobSpring.x.toFixed(2)}deg)`;
+
+    stepRope(dt, vel, now / 1000);
 
     requestAnimationFrame(frame);
   }

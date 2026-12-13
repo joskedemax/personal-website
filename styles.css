@@ -172,9 +172,16 @@ h2 {
 
 main > .row:first-child { border-top: 0; }
 
-/* Work and projects: a plain log, one hairline row per entry, no boxes. */
-.track { display: grid; max-width: 58rem; border-bottom: 1px solid var(--line); }
-.stop { position: relative; display: grid; gap: 8px; padding: 18px 0 22px; border-top: 1px solid var(--line); }
+/* Work and projects: entries tied along one string that a balloon holds up.
+   The string sways with scrolling, the pointer and a light breeze. */
+.track { position: relative; display: grid; max-width: 58rem; padding: 96px 0 34px 44px; }
+.string { position: absolute; left: 0; top: 0; width: 44px; height: 100%; overflow: visible; color: var(--ink); pointer-events: none; }
+.string .hair { stroke: currentColor; stroke-width: 1.25; fill: none; }
+.string .knot { fill: currentColor; }
+.string .sig { fill: var(--signal); }
+.string .shine { stroke: var(--panel); stroke-width: 1.6; fill: none; opacity: 0.75; stroke-linecap: round; }
+.stop { position: relative; display: grid; gap: 8px; padding: 10px 0 26px; transform-origin: -32px 20px; will-change: transform; }
+.stop::after { content: ""; position: absolute; left: -32px; top: 20px; width: 22px; height: 1px; background: var(--ink); opacity: 0.45; }
 .card { display: grid; gap: 6px; align-content: start; color: var(--ink); text-decoration: none; }
 .card h3 { margin: 0; font-size: clamp(1.6rem, 3vw, 2rem); font-weight: 400; line-height: 1.05; letter-spacing: -0.035em; }
 .card .role { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--signal); }
@@ -185,16 +192,6 @@ a.card:hover h3 { color: var(--signal); }
 .links { display: flex; gap: 20px; }
 .btn, .detents button { transition: transform 0.12s ease, color 0.2s, border-color 0.2s, background 0.2s; }
 .btn:active, .detents button:active { transform: scale(0.96); }
-/* The same pointer that reads the dial marks the row under the cursor. */
-@media (hover: hover) {
-  .stop::before {
-    content: ""; position: absolute; left: -20px; top: 22px;
-    border: 5px solid transparent; border-left: 9px solid var(--signal);
-    opacity: 0; transform: translateX(-8px);
-    transition: opacity 0.2s, transform 0.3s cubic-bezier(.3, 1.6, .5, 1);
-  }
-  .stop:hover::before { opacity: 1; transform: none; }
-}
 
 .names { display: flex; flex-wrap: wrap; gap: 10px; }
 .names li {
