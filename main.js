@@ -234,7 +234,7 @@
     frame.allow = 'autoplay';
     frame.loading = 'lazy';
     frame.src = 'https://w.soundcloud.com/player/?url=' + encodeURIComponent('https://soundcloud.com/joskedemax') +
-      '&color=%23e47127&auto_play=false&hide_related=true&show_comments=false&show_reposts=false&show_teaser=false&visual=false';
+      '&color=%23e95c20&auto_play=false&hide_related=true&show_comments=false&show_reposts=false&show_teaser=false&visual=false';
     box.appendChild(frame);
     box.hidden = false;
     loadBtn.hidden = true;

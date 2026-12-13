@@ -7,8 +7,8 @@
   --ink: #14171a;
   --muted: #646b6f;
   --line: rgba(20, 23, 26, 0.2);
-  --signal: #d9611a;      /* a deeper cut of the field colour, for text and pointers */
-  --field: #e47127;      /* Pantone 16-1255 Russet Orange, the colour of a tree in the fall */
+  --signal: #d44d12;      /* a deeper cut of the field colour, for text and pointers */
+  --field: #e95c20;      /* Pantone 16-1363 Puffin's Bill: a red-leaning fall orange */
   --field-ink: #15120f;
   --field-mark: #f4f5f2;
   --display: "Bricolage Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -23,7 +23,7 @@
     --ink: #e8eae7;
     --muted: #8d9498;
     --line: rgba(232, 234, 231, 0.2);
-    --signal: #ee7f33;
+    --signal: #f06f35;
     color-scheme: dark;
   }
 }
@@ -33,7 +33,7 @@
   --ink: #e8eae7;
   --muted: #8d9498;
   --line: rgba(232, 234, 231, 0.2);
-  --signal: #ee7f33;
+  --signal: #f06f35;
   color-scheme: dark;
 }
 
@@ -172,35 +172,29 @@ h2 {
 
 main > .row:first-child { border-top: 0; }
 
-/* Work and projects: stops along a line, swipeable when they outgrow the screen. */
-.track {
-  display: grid; grid-auto-flow: column; grid-auto-columns: min(78vw, 320px); gap: 0;
-  overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 12px;
-  margin-right: calc(var(--gutter) * -1);
-}
-.stop {
-  position: relative; display: grid; gap: 14px; align-content: start;
-  padding: 18px 24px 0 0; border-top: 2px solid var(--ink); scroll-snap-align: start; min-width: 0;
-}
-.stop::before {
-  content: ""; position: absolute; top: -6px; left: 0; width: 10px; height: 10px;
-  border-radius: 50%; background: var(--ink);
-}
-.card {
-  display: grid; gap: 6px; align-content: start; min-height: 210px;
-  padding: 22px; border: 1px solid var(--line); border-radius: 10px;
-  background: var(--raised); color: var(--ink); text-decoration: none;
-}
-a.card:hover { color: var(--ink); border-color: var(--signal); }
-.stop::before { transition: transform 0.25s cubic-bezier(.3,1.6,.5,1), background 0.2s; }
-.stop:hover::before { transform: scale(1.5); background: var(--signal); }
+/* Work and projects: a plain log, one hairline row per entry, no boxes. */
+.track { display: grid; max-width: 58rem; border-bottom: 1px solid var(--line); }
+.stop { position: relative; display: grid; gap: 8px; padding: 18px 0 22px; border-top: 1px solid var(--line); }
+.card { display: grid; gap: 6px; align-content: start; color: var(--ink); text-decoration: none; }
+.card h3 { margin: 0; font-size: clamp(1.6rem, 3vw, 2rem); font-weight: 400; line-height: 1.05; letter-spacing: -0.035em; }
+.card .role { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--signal); }
+.card .desc { font-size: 0.95rem; line-height: 1.4; color: var(--muted); max-width: 46ch; }
 .card .go { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em; text-decoration: underline; text-underline-offset: 0.25em; }
+a.card:hover { color: var(--ink); }
+a.card:hover h3 { color: var(--signal); }
+.links { display: flex; gap: 20px; }
 .btn, .detents button { transition: transform 0.12s ease, color 0.2s, border-color 0.2s, background 0.2s; }
 .btn:active, .detents button:active { transform: scale(0.96); }
-.links { display: flex; gap: 20px; }
-.card h3 { margin: 0; font-size: 1.9rem; font-weight: 600; line-height: 1; letter-spacing: -0.045em; overflow-wrap: anywhere; }
-.card .role { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--signal); }
-.card .desc { align-self: end; margin-top: auto; font-size: 0.95rem; line-height: 1.4; color: var(--muted); }
+/* The same pointer that reads the dial marks the row under the cursor. */
+@media (hover: hover) {
+  .stop::before {
+    content: ""; position: absolute; left: -20px; top: 22px;
+    border: 5px solid transparent; border-left: 9px solid var(--signal);
+    opacity: 0; transform: translateX(-8px);
+    transition: opacity 0.2s, transform 0.3s cubic-bezier(.3, 1.6, .5, 1);
+  }
+  .stop:hover::before { opacity: 1; transform: none; }
+}
 
 .names { display: flex; flex-wrap: wrap; gap: 10px; }
 .names li {
@@ -289,6 +283,10 @@ a.card:hover { color: var(--ink); border-color: var(--signal); }
   .hero { padding: 120px var(--gutter) 130px; min-height: 660px; display: flex; align-items: center; }
   .dial { width: 760px; top: 50%; right: -190px; margin-top: -380px; }
   .row { grid-template-columns: 200px minmax(0, 1fr); gap: 32px; padding: 56px 0 110px; }
+  .stop { grid-template-columns: 9.5rem minmax(0, 1fr); gap: 24px; align-items: baseline; }
+  .card { grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); column-gap: 32px; align-items: baseline; }
+  .card h3 { grid-row: 1 / span 3; }
+  .card > :not(h3) { grid-column: 2; }
   .photos { grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
   .photos figure:nth-child(2) { margin-top: 72px; }
   .selector { grid-template-columns: 300px minmax(0, 1fr); gap: 56px; }
