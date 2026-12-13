@@ -188,6 +188,7 @@ main > .row:first-child { border-top: 0; }
   background: var(--raised); color: var(--ink); text-decoration: none;
 }
 a.card:hover { color: var(--ink); border-color: var(--signal); }
+.links { display: flex; gap: 20px; }
 .card h3 { margin: 0; font-size: 1.9rem; font-weight: 600; line-height: 1; letter-spacing: -0.045em; overflow-wrap: anywhere; }
 .card .role { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--signal); }
 .card .desc { align-self: end; margin-top: auto; font-size: 0.95rem; line-height: 1.4; color: var(--muted); }
