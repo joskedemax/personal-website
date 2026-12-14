@@ -287,22 +287,33 @@ a.card:hover h3 { color: var(--signal); }
 }
 .gauge:hover, .gauge[aria-expanded="true"] { border-color: var(--ink); color: var(--ink); }
 .gauge:active { transform: scale(0.96); }
-.gauge:focus-visible, .menu a:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.gauge:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+/* The menu is the same gauge, grown large: section names around the rim, a needle to drag or tap. */
 .menu {
-  display: grid; min-width: 11.5rem; padding: 6px; border-radius: 18px;
-  background: color-mix(in srgb, var(--panel) 94%, transparent);
-  transform-origin: 100% 100%;
-  transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2), visibility 0s;
+  width: min(280px, calc(100vw - 28px)); border-radius: 50%;
+  background: color-mix(in srgb, var(--panel) 92%, transparent);
+  box-shadow: 0 18px 44px -22px rgb(0 0 0 / 0.45);
+  transform-origin: calc(100% - 30px) calc(100% + 36px);
+  transition: opacity 0.18s ease, transform 0.36s cubic-bezier(0.2, 0.9, 0.3, 1.25), visibility 0s;
 }
-.menu:not(.open) { opacity: 0; transform: translateY(8px) scale(0.92); visibility: hidden; pointer-events: none; transition: opacity 0.14s ease, transform 0.14s ease, visibility 0s 0.14s; }
-.menu a {
-  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px;
-  border-radius: 12px; color: var(--ink); text-decoration: none;
+.menu:not(.open) { opacity: 0; transform: scale(0.2) rotate(-50deg); visibility: hidden; pointer-events: none; transition: opacity 0.16s ease, transform 0.2s ease-in, visibility 0s 0.2s; }
+#menu-dial {
+  display: block; width: 100%; height: auto; border-radius: 50%; color: var(--ink);
+  touch-action: none; cursor: grab; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
 }
-.menu a::before { content: ""; width: 10px; height: 1px; background: currentColor; opacity: 0.45; transition: width 0.2s, opacity 0.2s; }
-.menu a:hover { color: var(--signal); }
-.menu a[aria-current="true"] { color: var(--signal); }
-.menu a[aria-current="true"]::before { width: 18px; opacity: 1; }
+#menu-dial:active { cursor: grabbing; }
+#menu-dial:focus { outline: none; }
+#menu-dial:focus-visible { outline: 2px solid var(--signal); outline-offset: 3px; }
+#menu-dial .hair { stroke: currentColor; stroke-width: 1.25; fill: none; }
+#menu-dial .tick { stroke: currentColor; stroke-width: 1.5; }
+#menu-dial .tick.minor { stroke-width: 1; opacity: 0.4; }
+#menu-dial .name { font-size: 10.5px; letter-spacing: 0.12em; fill: var(--muted); text-anchor: middle; transition: fill 0.2s; }
+#menu-dial .name.on { fill: var(--signal); }
+#menu-dial .needle { stroke: var(--signal); stroke-width: 3; stroke-linecap: round; }
+#menu-dial .bead { fill: var(--signal); }
+#menu-dial .pin { fill: currentColor; }
+#menu-dial .read { font-family: var(--display); font-size: 27px; letter-spacing: -0.035em; text-transform: none; fill: currentColor; text-anchor: middle; }
+#menu-dial .tip { font-size: 8.5px; letter-spacing: 0.12em; fill: var(--muted); text-anchor: middle; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #gauge { width: 44px; height: 44px; color: var(--ink); display: block; }
 #gauge .hair { stroke: currentColor; stroke-width: 1.5; fill: none; }
