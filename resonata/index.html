@@ -1,0 +1,688 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Resonata Cheat Sheet</title>
+<meta name="description" content="Cheat sheet for Resonata, a custom stereo delay firmware for the Noise Engineering Versio with the Mutable Instruments Rings resonator in the feedback loop.">
+<style>
+html { box-sizing: border-box; }
+body { margin: 0; }
+img { max-width: 100%; }
+@font-face {font-family: 'Barlow Condensed'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/barlow-condensed-500.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face {font-family: 'Barlow Condensed'; font-style: normal; font-weight: 600; font-display: swap; src: url(fonts/barlow-condensed-600.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face {font-family: 'Barlow Condensed'; font-style: normal; font-weight: 700; font-display: swap; src: url(fonts/barlow-condensed-700.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face {font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url(fonts/ibm-plex-mono-400.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face {font-family: 'IBM Plex Mono'; font-style: normal; font-weight: 500; font-display: swap; src: url(fonts/ibm-plex-mono-500.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+@font-face {font-family: 'IBM Plex Sans'; font-style: normal; font-weight: 400 600; font-stretch: 100%; font-display: swap; src: url(fonts/ibm-plex-sans-var.woff2) format('woff2'); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;}
+</style>
+<style>
+/* Layout: the module panel stays pinned on the left like the thing in your rack;
+   the reference scrolls beside it. One column on a phone, panel first. */
+:root {
+  --bg: #eceef2;
+  --surface: #ffffff;
+  --surface-2: #f4f5f8;
+  --ink: #161922;
+  --muted: #566070;
+  --line: #d3d8e0;
+  --accent: #3443c9;
+  --accent-ink: #ffffff;
+  --fade: #c5ccd8;
+  --maybe: #ffc79a;
+  --warn-bg: #fff3d1;
+  --warn-ink: #574000;
+  --warn-line: #e3c463;
+  /* the panel is black aluminium in both themes */
+  --panel: #0e0f13;
+  --panel-edge: #2c303a;
+  --panel-ink: #f1f0ea;
+  --panel-dim: #9096a2;
+  --knob: #1e2129;
+  --knob-edge: #5a606d;
+  --nut: #8d929c;
+  --led-off: #2b2f39;
+  --hl: #ffd84a;
+  /* LED colours as the firmware drives them */
+  --z-short: #19b3ff;
+  --z-mid: #2fd65b;
+  --z-long: #ff9a1f;
+  --r-modal: #22c55e;
+  --r-symp: #ff7a1a;
+  --r-string: #ff3b4a;
+  --led-white: #f6f5e8;
+  --led-blue: #3b6cff;
+  --led-magenta: #e040e0;
+  --display: "Barlow Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #101218; --surface: #191c24; --surface-2: #20242e; --ink: #e9ebf1; --muted: #9aa3b3;
+    --line: #2e333f; --accent: #98a4ff; --accent-ink: #0f1220; --fade: #3a4150; --maybe: #7a4517;
+    --warn-bg: #2f2710; --warn-ink: #f1dc9a; --warn-line: #6a5620;
+    --panel: #07080a; --panel-edge: #3d424e;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #101218; --surface: #191c24; --surface-2: #20242e; --ink: #e9ebf1; --muted: #9aa3b3;
+  --line: #2e333f; --accent: #98a4ff; --accent-ink: #0f1220; --fade: #3a4150; --maybe: #7a4517;
+  --warn-bg: #2f2710; --warn-ink: #f1dc9a; --warn-line: #6a5620;
+  --panel: #07080a; --panel-edge: #3d424e;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--body); font-size: 15px; line-height: 1.5;
+  padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 24px; }
+
+h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; letter-spacing: .01em; }
+h1 { font-size: 44px; font-weight: 700; line-height: 1; text-transform: uppercase; letter-spacing: .04em; }
+h2 { font-size: 24px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+h3 { font-size: 19px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+p { margin: 0; }
+.lede { color: var(--muted); max-width: 62ch; font-size: 16px; }
+.small { font-size: 13px; color: var(--muted); }
+code, .mono { font-family: var(--mono); font-size: 13px; }
+
+header { display: flex; flex-direction: column; gap: 10px; }
+.notice {
+  background: var(--warn-bg); color: var(--warn-ink); border: 1px solid var(--warn-line);
+  border-radius: 6px; padding: 10px 14px; font-size: 14px; max-width: 84ch;
+}
+
+.layout { display: grid; grid-template-columns: 310px minmax(0, 1fr); gap: 28px; align-items: start; }
+.rack { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 16px); display: flex; flex-direction: column; gap: 8px; }
+.ref { display: flex; flex-direction: column; gap: 32px; min-width: 0; }
+section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+@media (max-width: 860px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .rack { position: static; }
+  h1 { font-size: 36px; }
+}
+
+/* ---- the panel ---- */
+.panel { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100vh - 64px); margin: 0 auto; }
+.p-body { fill: var(--panel); stroke: var(--panel-edge); stroke-width: 2; }
+.p-screw { fill: var(--knob); stroke: var(--knob-edge); }
+.p-title { fill: var(--panel-ink); font-family: var(--display); font-weight: 700; font-size: 19px; letter-spacing: .14em; }
+.p-fn { fill: var(--panel-ink); font-family: var(--display); font-weight: 700; font-size: 12px; letter-spacing: .09em; }
+.p-print { fill: var(--panel-dim); font-family: var(--mono); font-weight: 400; font-size: 8.5px; }
+.p-opt { fill: var(--panel-dim); font-family: var(--display); font-weight: 600; font-size: 10.5px; letter-spacing: .08em; }
+.p-opt.on { fill: var(--hl); font-weight: 700; }
+.p-shift { fill: var(--hl); font-family: var(--display); font-weight: 600; font-size: 9px; letter-spacing: .08em; }
+.p-jack { fill: var(--panel-ink); font-family: var(--display); font-weight: 600; font-size: 10.5px; letter-spacing: .08em; }
+.knob-body { fill: var(--knob); stroke: var(--panel-ink); stroke-width: 1.6; }
+.knob-ptr { stroke: var(--panel-ink); stroke-width: 3.2; stroke-linecap: round; fill: none; }
+.nut { fill: var(--nut); stroke: var(--panel-ink); stroke-width: 1; }
+.nut-in { fill: var(--knob); stroke: var(--knob-edge); }
+.hole { fill: var(--panel); }
+.slot { fill: var(--knob); }
+.lever { fill: var(--panel-ink); }
+.btn-cap { fill: var(--knob); stroke: var(--nut); stroke-width: 2; }
+.led { fill: var(--led-off); stroke: var(--panel-edge); }
+.ctl { cursor: default; }
+.ctl .ring { fill: none; stroke: transparent; stroke-width: 2.5; }
+.ctl.hl .ring { stroke: var(--hl); }
+@keyframes echo { 0% { opacity: 1; } 100% { opacity: .12; } }
+.led.pulse { animation-name: echo; animation-timing-function: ease-out; animation-iteration-count: infinite; }
+@media (prefers-reduced-motion: reduce) { .led.pulse { animation: none; } }
+.credit { font-size: 12px; color: var(--muted); text-align: center; }
+
+.readout {
+  font-family: var(--mono); font-size: 13px; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 6px; padding: 10px 12px; margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 2px 12px;
+}
+.readout dt { color: var(--muted); }
+.readout dd { margin: 0; font-variant-numeric: tabular-nums; }
+
+/* ---- patches ---- */
+.patches { display: flex; flex-wrap: wrap; gap: 8px; }
+.patch {
+  font: 600 15px var(--display); letter-spacing: .08em; text-transform: uppercase;
+  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
+  border-radius: 999px; padding: 6px 14px; cursor: pointer;
+}
+.patch:hover { border-color: var(--accent); }
+.patch:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.patch[aria-pressed="true"] { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+.patch-note { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 12px 14px; }
+
+/* ---- control list ---- */
+.controls { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.controls li {
+  display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 4px 14px;
+  padding: 10px 6px; border-bottom: 1px solid var(--line);
+}
+.controls li.hl { background: var(--surface); }
+.print {
+  font-family: var(--mono); font-size: 12px; line-height: 1.35; color: var(--panel-ink); background: var(--panel);
+  border: 1px solid var(--panel-edge); border-radius: 4px; text-align: center; padding: 4px 2px; align-self: start; margin-top: 2px;
+}
+.cname { font: 600 18px var(--display); letter-spacing: .08em; text-transform: uppercase; }
+.cname .also { font-weight: 500; color: var(--muted); font-size: 14px; letter-spacing: .06em; margin-left: 6px; }
+.memo { font-size: 13px; color: var(--muted); }
+.memo b { font-weight: 600; color: var(--ink); }
+.ends { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+/* ---- scales ---- */
+.scale { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.bar { display: flex; height: 22px; border-radius: 3px; overflow: hidden; }
+.bar > span { display: block; }
+.axis { position: relative; height: 18px; font-family: var(--mono); font-size: 12px; color: var(--muted); }
+.axis > span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.axis > span.first { transform: none; }
+.axis > span.last { transform: translateX(-100%); }
+.barrow { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; align-items: center; }
+.barrow > b { font: 600 14px var(--display); letter-spacing: .08em; text-transform: uppercase; }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 13px; }
+.sw { display: inline-block; width: 11px; height: 11px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+.dot { display: inline-block; width: 11px; height: 11px; border-radius: 50%; margin-right: 6px; vertical-align: -1px; border: 1px solid var(--line); }
+.cells { display: grid; text-align: center; font-family: var(--mono); font-size: 12px; border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.cells > span { padding: 4px 0; border-left: 1px solid var(--line); }
+.cells > span:first-child { border-left: 0; }
+.zs { background: var(--z-short); } .zm { background: var(--z-mid); } .zl { background: var(--z-long); }
+.f-fade { background: var(--fade); } .f-maybe { background: var(--maybe); } .f-sing { background: var(--r-symp); } .f-run { background: var(--r-string); }
+
+/* ---- models ---- */
+.models { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; }
+.model { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.model h3 { display: flex; align-items: center; gap: 8px; }
+.model dl { margin: 0; display: flex; flex-direction: column; gap: 2px; font-size: 14px; border-top: 1px solid var(--line); padding-top: 8px; }
+.model dt { font: 600 13px var(--display); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.model dd { margin: 0 0 6px; }
+.nw { white-space: nowrap; }
+.where { font-family: var(--mono); font-size: 12px; color: var(--muted); }
+
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 14px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.leds { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; font-size: 14px; }
+.leds b { font: 600 14px var(--display); letter-spacing: .08em; text-transform: uppercase; margin-right: 6px; }
+pre { margin: 0; background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
+ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Resonata</h1>
+    <p class="lede">A stereo delay for the Noise Engineering Versio built from Mutable Instruments parts: the delay clock from Beads, the reverb from Rings and Clouds, and Rings itself in the feedback loop. Every repeat rings the resonator again, and with Regen up the loop drones on its note.</p>
+    <p class="notice"><strong>Laid out like Desmodus.</strong> The panel below is redrawn from Noise Engineering's own Desmodus Versio illustration, and each function sits under the print that does the same job on Desmodus. The wiring agrees with two other open-source Versio firmwares but has not run on your module yet. The throw direction of the two switches is the least certain part, so check it once with the hardware test build.</p>
+  </header>
+
+  <div class="layout">
+    <!-- ================= the module ================= -->
+    <aside class="rack" aria-label="Module panel">
+      <svg class="panel" width="300" height="760" viewBox="0 0 300 760" role="img" aria-label="Desmodus Versio panel with the Resonata function written over each printed label, set to the selected starting patch">
+        <rect class="p-body" x="1" y="1" width="298" height="758" rx="4"/>
+        <circle class="p-screw" cx="44" cy="19" r="9"/><circle class="p-screw" cx="254" cy="19" r="9"/>
+        <circle class="p-screw" cx="44" cy="741" r="9"/><circle class="p-screw" cx="254" cy="741" r="9"/>
+        <text class="p-title" x="149" y="34" text-anchor="middle">RESONATA</text>
+        <text class="p-print" x="149" y="47" text-anchor="middle">on a Desmodus Versio panel</text>
+
+        <!-- LEDs sit between Blend and Regen, printed In and Out -->
+        <circle class="led" id="led1" cx="101" cy="117" r="9"/>
+        <circle class="led" id="led2" cx="131" cy="117" r="9"/>
+        <circle class="led" id="led3" cx="172" cy="117" r="9"/>
+        <circle class="led" id="led4" cx="202" cy="117" r="9"/>
+        <text class="p-print" x="116" y="138" text-anchor="middle">In</text>
+        <text class="p-print" x="187" y="138" text-anchor="middle">Out</text>
+
+        <!-- knobs, positions taken from the Desmodus plate -->
+        <g class="ctl" data-ctl="mix" transform="translate(45 110)">
+          <circle class="ring" r="31"/><circle class="knob-body" r="26"/><g class="ptr" id="k-mix"><path class="knob-ptr" d="M0 -3V-23"/></g>
+          <text class="p-fn" y="42" text-anchor="middle">MIX</text><text class="p-print" y="53" text-anchor="middle">Blend</text><text class="p-shift" y="64" text-anchor="middle">FSU: RING LEVEL</text>
+        </g>
+        <g class="ctl" data-ctl="rep" transform="translate(255 110)">
+          <circle class="ring" r="31"/><circle class="knob-body" r="26"/><g class="ptr" id="k-rep"><path class="knob-ptr" d="M0 -3V-23"/></g>
+          <text class="p-fn" y="42" text-anchor="middle">REPEATS</text><text class="p-print" y="53" text-anchor="middle">Regen</text><text class="p-shift" y="64" text-anchor="middle">FSU: RING TIME</text>
+        </g>
+        <g class="ctl" data-ctl="color" transform="translate(148 170)">
+          <circle class="ring" r="31"/><circle class="knob-body" r="26"/><g class="ptr" id="k-color"><path class="knob-ptr" d="M0 -3V-23"/></g>
+          <text class="p-fn" y="42" text-anchor="middle">COLOR</text><text class="p-print" y="53" text-anchor="middle">Tone</text><text class="p-shift" y="64" text-anchor="middle">FSU: POSITION</text>
+        </g>
+        <g class="ctl" data-ctl="res" transform="translate(45 234)">
+          <circle class="ring" r="31"/><circle class="knob-body" r="26"/><g class="ptr" id="k-res"><path class="knob-ptr" d="M0 -3V-23"/></g>
+          <text class="p-fn" y="42" text-anchor="middle">RESONATE</text><text class="p-print" y="53" text-anchor="middle">Speed</text><text class="p-shift" y="64" text-anchor="middle">FSU: DEPTH</text>
+        </g>
+        <g class="ctl" data-ctl="time" transform="translate(255 231)">
+          <circle class="ring" r="31"/><circle class="knob-body" r="26"/><g class="ptr" id="k-time"><path class="knob-ptr" d="M0 -3V-23"/></g>
+          <text class="p-fn" y="42" text-anchor="middle">TIME</text><text class="p-print" y="53" text-anchor="middle">Size</text><text class="p-shift" y="64" text-anchor="middle">FSU: WOW</text>
+        </g>
+        <g class="ctl" data-ctl="struct" transform="translate(148 291)">
+          <circle class="ring" r="31"/><circle class="knob-body" r="26"/><g class="ptr" id="k-struct"><path class="knob-ptr" d="M0 -3V-23"/></g>
+          <text class="p-fn" x="8" y="42" text-anchor="middle">STRUCTURE</text><text class="p-print" x="8" y="53" text-anchor="middle">Index</text><text class="p-shift" x="18" y="64" text-anchor="middle">FSU: CHORUS / ENS</text>
+        </g>
+        <g class="ctl" data-ctl="halo" transform="translate(255 356)">
+          <circle class="ring" r="31"/><circle class="knob-body" r="26"/><g class="ptr" id="k-halo"><path class="knob-ptr" d="M0 -3V-23"/></g>
+          <text class="p-fn" y="42" text-anchor="middle">HALO</text><text class="p-print" y="53" text-anchor="middle">Dense</text>
+        </g>
+
+        <!-- top switch: LIM / DST / SHM -->
+        <g class="ctl" data-ctl="swt" transform="translate(40 344)">
+          <rect class="ring" x="-22" y="-22" width="112" height="44" rx="8"/>
+          <polygon class="nut" points="0,-17 14.7,-8.5 14.7,8.5 0,17 -14.7,8.5 -14.7,-8.5"/>
+          <rect class="slot" x="-11" y="-4.5" width="22" height="9" rx="4.5"/>
+          <circle class="lever" id="lev-t" r="4.5" cx="0"/>
+          <text class="p-print" x="22" y="-9">LIM</text><text class="p-opt" id="t-0" x="43" y="-9">OFF</text>
+          <text class="p-print" x="22" y="3">DST</text><text class="p-opt" id="t-1" x="43" y="3">MODAL</text>
+          <text class="p-print" x="22" y="15">SHM</text><text class="p-opt" id="t-2" x="43" y="15">STRINGS</text>
+        </g>
+        <!-- bottom switch: BND / LRP / JMP -->
+        <g class="ctl" data-ctl="swb" transform="translate(40 400)">
+          <rect class="ring" x="-22" y="-22" width="112" height="44" rx="8"/>
+          <polygon class="nut" points="0,-17 14.7,-8.5 14.7,8.5 0,17 -14.7,8.5 -14.7,-8.5"/>
+          <rect class="slot" x="-11" y="-4.5" width="22" height="9" rx="4.5"/>
+          <circle class="lever" id="lev-b" r="4.5" cx="0"/>
+          <text class="p-print" x="22" y="-9">BND</text><text class="p-opt" id="b-0" x="43" y="-9">SHORT</text>
+          <text class="p-print" x="22" y="3">LRP</text><text class="p-opt" id="b-1" x="43" y="3">MID</text>
+          <text class="p-print" x="22" y="15">JMP</text><text class="p-opt" id="b-2" x="43" y="15">LONG</text>
+        </g>
+
+        <g class="ctl" data-ctl="btn" transform="translate(166 420)">
+          <circle class="ring" r="22"/><circle class="btn-cap" r="16"/>
+          <text class="p-fn" y="-36" text-anchor="middle">TAP / HOLD / SHIFT</text><text class="p-print" y="-25" text-anchor="middle">FSU</text>
+        </g>
+
+        <!-- jacks: three rows of four, as printed -->
+        <g id="jacks"></g>
+        <text class="p-print" x="149" y="722" text-anchor="middle">CV jacks add to the knob of the same name</text>
+      </svg>
+      <p class="credit">Layout after Noise Engineering's Desmodus Versio panel.</p>
+    </aside>
+
+    <!-- ================= the reference ================= -->
+    <div class="ref">
+      <section>
+        <h2>Starting points</h2>
+        <p class="small">Pick one and copy the panel. Each was run through the firmware's own code in simulation to check that the loop does what the description says. Nobody has heard them on a module yet, so treat them as places to start turning from.</p>
+        <div class="patches" id="patches"></div>
+        <div class="patch-note"><p id="patch-desc"></p></div>
+        <dl class="readout" aria-live="polite">
+          <dt>TIME</dt><dd id="ro-time"></dd>
+          <dt>REPEATS</dt><dd id="ro-rep"></dd>
+          <dt>RESONATE</dt><dd id="ro-note"></dd>
+          <dt>LOOP</dt><dd id="ro-loop"></dd>
+          <dt>FSU +</dt><dd id="ro-shift"></dd>
+        </dl>
+      </section>
+
+      <section>
+        <h2>Controls</h2>
+        <p class="small">The black tag is what is printed on your panel. Five of the seven knobs do the same job as on Desmodus. Point at a row to find it on the panel. Each knob's CV jack adds to it.</p>
+        <ul class="controls">
+          <li data-ctl="mix"><span class="print">Blend</span><div><div class="cname">Mix</div><p>Dry to wet. Fully left you hear only your input.</p><p class="memo"><b>Same as Desmodus.</b></p><p class="memo"><b>With FSU held:</b> ring level, the balance between plain echo and resonator.</p><p class="ends">CCW dry · CW wet</p></div></li>
+          <li data-ctl="rep"><span class="print">Regen</span><div><div class="cname">Repeats <span class="also">+ Rings damping</span></div><p>Feedback, from one echo up to 115%. Plain echoes run away from about 87%. With a resonator on, or with Dense at full, the loop sustains earlier, from about two thirds to three quarters. It also sets how long the resonator rings: more repeats, longer ring.</p><p class="memo"><b>Same as Desmodus:</b> how long it goes on.</p><p class="memo"><b>With FSU held:</b> ring time, shorter or longer than Regen alone gives.</p><p class="ends">CCW single echo · CW runaway into the limiter</p></div></li>
+          <li data-ctl="color"><span class="print">Tone</span><div><div class="cname">Color <span class="also">+ Rings brightness</span></div><p>Tone of the repeats. Each pass gets darker to the left, thinner to the right. It also sets how many upper partials the resonator rings.</p><p class="memo"><b>Same as Desmodus:</b> low-pass left, high-pass right, flat at noon.</p><p class="memo"><b>With FSU held:</b> Rings Position, where the resonator is struck or picked up.</p><p class="ends">CCW dark, 250 Hz low-pass · noon flat · CW thin, 2.5 kHz high-pass</p></div></li>
+          <li data-ctl="res"><span class="print">Speed</span><div><div class="cname">Resonate</div><p>Pitch of the resonator, C2 to C7, snapped to semitones. Its CV jack lets you play the resonator from a sequencer. Tracking is not calibrated.</p><p class="memo"><b>Remember it as:</b> Speed sets a frequency. On Desmodus the LFO's, here the resonator's.</p><p class="memo"><b>With FSU held:</b> depth of the chorus or ensemble.</p><p class="ends">CCW C2, 65 Hz · noon F♯4 · CW C7, 2093 Hz</p></div></li>
+          <li data-ctl="time"><span class="print">Size</span><div><div class="cname">Time</div><p>Delay time inside the zone picked by the bottom switch. Changes glide like tape, with a pitch bend and no click. With a tapped tempo or a clock it picks a ratio instead.</p><p class="memo"><b>Same as Desmodus:</b> delay time.</p><p class="memo"><b>With FSU held:</b> wow and flutter.</p><p class="ends">CCW shortest · CW longest</p></div></li>
+          <li data-ctl="struct"><span class="print">Index</span><div><div class="cname">Structure</div><p>Rings' Structure. What it does depends on the model: the spacing of the partials or the spread of the strings. See the models below.</p><p class="memo"><b>Remember it as:</b> Index shapes the character of whatever Speed tunes.</p><p class="memo"><b>With FSU held:</b> chorus to the left of noon, ensemble to the right, off at noon.</p></div></li>
+          <li data-ctl="halo"><span class="print">Dense</span><div><div class="cname">Halo</div><p>Left half: diffusion softens each echo. Right half: a reverb blends in inside the loop, so the echoes smear into a wash that, with Repeats up, sustains by itself.</p><p class="memo"><b>Same as Desmodus:</b> delay on the left, smeared reverb on the right.</p><p class="ends">CCW crisp echoes · noon soft echoes · CW reverb wash</p></div></li>
+          <li data-ctl="swt"><span class="print">LIM<br>DST<br>SHM</span><div><div class="cname">Resonator</div><p>Which Rings model sits in the loop. On Desmodus this switch picks the reverb style, and here it picks the style of resonance. With a resonator on, the delay time shifts slightly so that it fits the note.</p><p class="memo"><b>LIM</b> clean, no resonator · <b>DST</b> modal, struck metal · <b>SHM</b> shimmering sympathetic strings</p></div></li>
+          <li data-ctl="swb"><span class="print">BND<br>LRP<br>JMP</span><div><div class="cname">Zone</div><p>The range Time sweeps. On Desmodus this switch is about how delay time behaves, and here it sets how long it can be. Flipping it glides the delay time rather than jumping.</p><p class="memo"><b>BND</b> short · <b>LRP</b> mid · <b>JMP</b> long</p></div></li>
+          <li data-ctl="btn"><span class="print">FSU</span><div><div class="cname">Tap / Hold</div><p>Hold it to freeze the loop: the input is muted and what is in the delay repeats until you let go. While it is down, every knob except Dense reaches the shift layer below. Two short presses set the tempo instead. Flip the bottom switch to go back to free time.</p><p class="memo"><b>Same as Desmodus</b> when held. Tap tempo and shift are extra.</p></div></li>
+          <li data-ctl="fsu"><span class="print">FSU<br>jack</span><div><div class="cname">Clock in</div><p>Send a clock and Time becomes a ratio of the beat. A tempo change crossfades to the new time and does not bend the pitch. When the clock stops, free time comes back.</p><p class="memo"><b>Different from Desmodus,</b> where a gate here freezes. Here it takes a clock.</p></div></li>
+        </ul>
+      </section>
+
+      <section>
+        <h2>Shift layer</h2>
+        <p class="small">Hold FSU and turn any knob except Dense. The loop freezes while you hold, so you hear the change on what is already playing. After you let go, that knob's main job stays parked where it was until you turn the knob back to that spot, so nothing jumps. These settings go back to their starting values each time the module powers up.</p>
+        <ul class="controls">
+          <li data-ctl="time"><span class="print">FSU +<br>Size</span><div><div class="cname">Wow and flutter</div><p>Tape wobble from Beads, inside the loop, so each repeat drifts a little more than the last.</p><p class="ends">CCW off · CW deep wobble</p></div></li>
+          <li data-ctl="struct"><span class="print">FSU +<br>Index</span><div><div class="cname">Chorus / ensemble</div><p>Both come from Rings and act on the repeats only, after the loop. The chorus widens them into stereo. The ensemble thickens them and keeps whatever stereo they already have.</p><p class="ends">CCW full chorus · noon off · CW full ensemble</p></div></li>
+          <li data-ctl="res"><span class="print">FSU +<br>Speed</span><div><div class="cname">Depth</div><p>How deeply the chorus or ensemble modulates.</p><p class="ends">CCW shallow · CW deep</p></div></li>
+          <li data-ctl="color"><span class="print">FSU +<br>Tone</span><div><div class="cname">Position</div><p>Rings' Position. On the modal body it chooses which partials ring: all of them at either end of the knob, only every other one at noon, which sounds hollow. On the strings it moves the pickup along the string, a comb-filter sweep that also shifts the stereo image. It starts at about ten o'clock.</p><p class="ends">CCW all partials · noon hollow · CW all partials</p></div></li>
+          <li data-ctl="mix"><span class="print">FSU +<br>Blend</span><div><div class="cname">Ring level</div><p>The balance between the plain echo and the resonator in what you hear. It does not change the loop, so a drone still builds with it turned down. You just hear it through the plain echo.</p><p class="ends">CCW plain echo only · noon both, as it starts · CW resonator only, louder</p></div></li>
+          <li data-ctl="rep"><span class="print">FSU +<br>Regen</span><div><div class="cname">Ring time</div><p>Makes the resonator ring shorter or longer than Regen alone would. Left gives short plucks even inside a drone. Right gives a long ring even on a single echo.</p><p class="ends">CCW shortest · noon follows Regen · CW longest</p></div></li>
+        </ul>
+        <p class="small">While FSU is down, the first In LED shows wow and flutter in amber and the second shows chorus in blue or ensemble in magenta. The last Out LED's brightness shows Position. Ring level and ring time have no LED. CV patched into those six jacks counts as turning the knob while FSU is held.</p>
+      </section>
+
+      <section>
+        <h2>Zones</h2>
+        <div class="scale">
+          <div class="bar" aria-hidden="true"><span class="zs" style="width:41.9%"></span><span class="zm" style="width:31.95%"></span><span class="zl" style="width:26.15%"></span></div>
+          <div class="axis"><span class="first" style="left:0">1.5 ms</span><span style="left:41.9%">60 ms</span><span style="left:73.85%">1 s</span><span class="last" style="left:100%">10 s</span></div>
+          <div class="legend">
+            <span><i class="sw zs"></i><b>Short</b> at BND: comb, flange, metallic pitch</span>
+            <span><i class="sw zm"></i><b>Mid</b> at LRP: slapback to echo</span>
+            <span><i class="sw zl"></i><b>Long</b> at JMP: phrases and loops</span>
+          </div>
+          <p class="small">Drawn on a log scale, the way the Time knob feels. The colours match the two In LEDs.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Where Repeats tips over</h2>
+        <div class="scale">
+          <div class="barrow"><b>Plain delay</b><div class="bar" aria-hidden="true"><span class="f-fade" style="width:87%"></span><span class="f-run" style="width:13%"></span></div></div>
+          <div class="barrow"><b>Halo at full</b><div class="bar" aria-hidden="true"><span class="f-fade" style="width:67%"></span><span class="f-sing" style="width:20%"></span><span class="f-run" style="width:13%"></span></div></div>
+          <div class="barrow"><b>Resonator on</b><div class="bar" aria-hidden="true"><span class="f-fade" style="width:50%"></span><span class="f-maybe" style="width:28%"></span><span class="f-sing" style="width:9%"></span><span class="f-run" style="width:13%"></span></div></div>
+          <div class="barrow"><b></b><div class="axis"><span class="first" style="left:0">0</span><span style="left:50%">50%</span><span style="left:67%">67%</span><span style="left:78%">78%</span><span style="left:87%">87%</span><span class="last" style="left:100%">full</span></div></div>
+          <div class="legend">
+            <span><i class="sw f-fade"></i>echoes fade out</span>
+            <span><i class="sw f-maybe"></i>the drone starts somewhere in here</span>
+            <span><i class="sw f-sing"></i>the wash or drone sustains</span>
+            <span><i class="sw f-run"></i>everything builds into the limiter</span>
+          </div>
+          <p class="small">Position of the Regen knob, left to right. Measured by running the firmware's code on drum-like hits. The full-Halo wash started to sustain between 65% and 71%. With a resonator on, the drone never started at 50% or below, and at 80% it locked in 92 to 100% of cases across pitch, delay time, Index and Dense. Where it starts in between depends on the setting.</p>
+        </div>
+        <div class="scale">
+          <h3>With a resonator on</h3>
+          <ul class="leds">
+            <li><b>Echoes</b>They ring on the note from the first repeat. With the strings about half of the first echo is on the note and nearly all of the third. The modal body builds more gradually.</li>
+            <li><b>Drone</b>Content on the note is fed back more strongly than the rest, so past the tipping point the loop settles into a drone on the Speed knob's note while everything else still fades.</li>
+            <li><b>Delay time</b>It rounds itself to a whole number of the note's periods, so the loop reinforces the resonator. The shift is at most half a period, a few milliseconds. In the Short zone that makes Size step through the note's undertones.</li>
+            <li><b>Less reliable</b>The modal body with Index past noon, where it turns bell-like, locks in fewer cases at 80% and can need more Regen.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section>
+        <h2>Resonator models</h2>
+        <p class="small">These are the Rings models themselves. The echoes excite them, not your input directly, so with Regen at zero you hear one ringing echo.</p>
+        <div class="models">
+          <div class="model">
+            <h3><i class="dot" style="background:var(--r-modal)"></i>Modal</h3>
+            <p class="where">top switch at DST · last LED green</p>
+            <p>Sixty tuned resonances, like a struck bar, bell or plate. Odd partials come out left and even partials right.</p>
+            <dl>
+              <dt>Structure (Index)</dt><dd>Around a quarter turn the partials are harmonic, like a tube or string. Further right they stretch into bars and bells. Fully left they squeeze together.</dd>
+              <dt>Color (Tone)</dt><dd>How far up the partials ring.</dd>
+              <dt>Repeats (Regen)</dt><dd>Ring time.</dd>
+              <dt>Position (FSU + Tone)</dt><dd>Which partials ring. All of them at either end, every other one at noon.</dd>
+            </dl>
+          </div>
+          <div class="model">
+            <h3><i class="dot" style="background:var(--r-symp)"></i>Sympathetic strings</h3>
+            <p class="where">top switch at SHM · last LED orange</p>
+            <p>Eight strings tuned around the Resonate note, like the drone strings of a sitar. Some are slightly detuned copies, which makes it shimmer.</p>
+            <dl>
+              <dt>Structure (Index)</dt><dd>Fully left all strings sit on one note. Turning right fans them out through the octave and fifth below, then the fifth and octaves above.</dd>
+              <dt>Color (Tone)</dt><dd>String brightness.</dd>
+              <dt>Repeats (Regen)</dt><dd>Ring time.</dd>
+              <dt>Position (FSU + Tone)</dt><dd>Where the pickup sits: a comb-filter sweep and a shift in the stereo image.</dd>
+            </dl>
+          </div>
+          <div class="model">
+            <h3><i class="dot" style="background:var(--r-string)"></i>String</h3>
+            <p class="where">optional · last LED red</p>
+            <p>One string with stiffness. Not on the panel by default: set <code>kToggleRightModel = 3</code> in <code>src/config.h</code> to put it on SHM in place of the sympathetic strings.</p>
+            <dl>
+              <dt>Structure (Index)</dt><dd>Left of a quarter turn it buzzes like a sitar bridge. At a quarter it is a plain string. Right of that it goes piano-like, then noisy.</dd>
+              <dt>Color (Tone)</dt><dd>String brightness.</dd>
+              <dt>Repeats (Regen)</dt><dd>Ring time.</dd>
+              <dt>Position (FSU + Tone)</dt><dd>Where the pickup sits, as for the sympathetic strings.</dd>
+            </dl>
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Pitch and clock scales</h2>
+        <div class="scale">
+          <div class="barrow"><b>Resonate (Speed)</b><div>
+            <div class="cells" style="grid-template-columns:repeat(5,1fr)"><span>octave 2</span><span>3</span><span>4</span><span>5</span><span>6</span></div>
+            <div class="axis"><span class="first" style="left:0">C2</span><span style="left:20%">C3</span><span style="left:40%">C4</span><span style="left:60%">C5</span><span style="left:80%">C6</span><span class="last" style="left:100%">C7</span></div>
+          </div></div>
+          <div class="barrow"><b>Time (Size), synced</b><div>
+            <div class="cells" style="grid-template-columns:repeat(12,1fr)"><span>⅛</span><span>⅙</span><span>¼</span><span>⅓</span><span>½</span><span>⅔</span><span>¾</span><span>1</span><span>1½</span><span>2</span><span>3</span><span>4</span></div>
+          </div></div>
+          <p class="small">Both run left to right across the knob. Synced ratios multiply the tapped or clocked period, so 1 is one echo per beat and ½ is two. Moving between ratios crossfades and does not bend the pitch.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2>Reading the LEDs</h2>
+        <div class="two">
+          <div class="card">
+            <ul class="leds">
+              <li><b>In pair</b>Pulse at the left and right echo rate. <span class="nw"><i class="dot" style="background:var(--z-short)"></i>Short</span> <span class="nw"><i class="dot" style="background:var(--z-mid)"></i>Mid</span> <span class="nw"><i class="dot" style="background:var(--z-long)"></i>Long</span> <span class="nw"><i class="dot" style="background:var(--led-white)"></i>synced to tap or clock</span></li>
+              <li><b>In, FSU down</b><span class="nw"><i class="dot" style="background:var(--z-long)"></i>first: wow and flutter</span> <span class="nw"><i class="dot" style="background:var(--led-blue)"></i>second: chorus</span> <span class="nw"><i class="dot" style="background:var(--led-magenta)"></i>second: ensemble</span></li>
+              <li><b>Out, first</b><span class="nw"><i class="dot" style="background:var(--r-string)"></i>Red grows with Repeats.</span> <span class="nw"><i class="dot" style="background:var(--led-white)"></i>Solid white during Hold.</span></li>
+              <li><b>Out, last</b><span class="nw"><i class="dot" style="background:var(--led-blue)"></i>off, brighter with Halo</span> <span class="nw"><i class="dot" style="background:var(--r-modal)"></i>Modal</span> <span class="nw"><i class="dot" style="background:var(--r-symp)"></i>Strings</span> <span class="nw"><i class="dot" style="background:var(--r-string)"></i>String</span></li>
+            </ul>
+          </div>
+          <div class="card">
+            <h3>Flashing</h3>
+            <ol>
+              <li>Case off, module unscrewed, Eurorack power cable removed from the module.</li>
+              <li>Micro-USB into the port on the back of the module, on the yellow Daisy Seed board.</li>
+              <li>Hold BOOT, tap RESET, release BOOT.</li>
+              <li>Run the command, or upload the file at flash.daisy.audio in Chrome or Edge. Do not flash a bootloader there.</li>
+            </ol>
+            <pre>make program-dfu</pre>
+            <p class="small">Hardware test first: <code>make clean &amp;&amp; make HWTEST=1</code>, then flash. The stock Desmodus firmware comes back any time from the Noise Engineering customer portal.</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  // Constants copied from src/config.h
+  var ZONE_MIN = [1.5, 60, 1000], ZONE_MAX = [60, 1000, 10000];
+  var ZONE_NAME = ['SHORT', 'MID', 'LONG'];
+  var ZONE_VAR = ['var(--z-short)', 'var(--z-mid)', 'var(--z-long)'];
+  var MAX_REPEATS = 1.15;
+  var NOTE_MIN = 36, NOTE_RANGE = 60;
+  var NOTES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
+  // switch positions, in printed order: 0 = first label, 1 = second, 2 = third
+  var MODELS = ['off', 'modal', 'strings'];
+  var MODEL_VAR = { modal: 'var(--r-modal)', strings: 'var(--r-symp)', off: 'var(--led-blue)' };
+  var KNOBS = ['mix', 'rep', 'color', 'res', 'time', 'struct', 'halo'];
+
+var RATIOS = ['⅛', '⅙', '¼', '⅓', '½', '⅔', '¾', '1', '1½', '2', '3', '4'];
+
+  // Each `loop` line was checked by running the patch through the firmware's
+  // panel logic and delay engine on four drum-like hits.
+  var PATCHES = [
+    { name: 'Plain echo', zone: 1, model: 0,
+      v: { mix: 0.40, rep: 0.40, color: 0.45, res: 0.50, time: 0.55, struct: 0.50, halo: 0.10 },
+      loop: 'echoes fade out',
+      desc: 'The delay on its own, top switch at LIM. A quarter-second echo that darkens a little on each pass. Start here to learn Size, Regen and Tone in their new roles before switching the resonator in.' },
+    { name: 'Tuned echoes', zone: 1, model: 1,
+      v: { mix: 0.50, rep: 0.52, color: 0.55, res: 0.35, time: 0.55, struct: 0.25, halo: 0.30 },
+      loop: 'echoes fade, ringing more on the note each time',
+      desc: 'Modal with harmonic partials. A drum hit comes back as a struck, tuned object: in simulation an eighth of the first echo is on the note, two fifths of the third and three quarters of the fifth, each a little louder than a plain echo. Turn Speed to choose the note.' },
+    { name: 'Singing drone', zone: 1, model: 1,
+      v: { mix: 0.60, rep: 0.78, color: 0.55, res: 0.30, time: 0.30, struct: 0.25, halo: 0.00 },
+      loop: 'builds into a drone on the note',
+      desc: 'Modal, Index at a quarter turn, Regen past the tipping point. Whatever you feed in settles over ten seconds or so into a steady drone on the Speed knob\'s note, while the rest of the echo fades. In simulation it held at every position of Speed. Bring Blend up slowly.' },
+    { name: 'String echoes', zone: 1, model: 2,
+      v: { mix: 0.50, rep: 0.52, color: 0.50, res: 0.40, time: 0.55, struct: 0.30, halo: 0.20 },
+      loop: 'echoes fade, strongly pitched',
+      desc: 'Sympathetic strings at a middling Regen. Each echo sets the strings ringing: in simulation over half of the first echo is on the note and nearly all of the third. The clearest way to hear the resonator. Turn Index to spread the strings across fifths and octaves.' },
+    { name: 'Strings alone', zone: 1, model: 2,
+      v: { mix: 0.50, rep: 0.52, color: 0.50, res: 0.40, time: 0.55, struct: 0.30, halo: 0.20 },
+      shift: { blend: 1.00 },
+      loop: 'echoes fade; you hear only the strings',
+      desc: 'String echoes with the plain echo taken out. Set the panel as shown, then hold FSU, turn Blend fully right, and let go. Turn Blend back to where the panel shows it to pick the dry/wet mix up again. What is left is the strings ringing each time an echo passes.' },
+    { name: 'String drone', zone: 1, model: 2,
+      v: { mix: 0.60, rep: 0.80, color: 0.50, res: 0.40, time: 0.70, struct: 0.50, halo: 0.30 },
+      loop: 'builds into a drone on the strings',
+      desc: 'The strings past the tipping point, with a little diffusion. The loop settles into a sustained chord of fifths and octaves around the Speed knob\'s note. In simulation it held at every position of Speed.' },
+    { name: 'String wash', zone: 1, model: 2,
+      v: { mix: 0.60, rep: 0.58, color: 0.50, res: 0.40, time: 0.70, struct: 0.50, halo: 0.80 },
+      loop: 'fades slowly',
+      desc: 'Sympathetic strings with Dense well into its reverb half. The repeats blur into a wash while the strings ring over it, and the whole thing takes about ten seconds to die away.' },
+    { name: 'Endless wash', zone: 1, model: 0,
+      v: { mix: 0.60, rep: 0.78, color: 0.45, res: 0.50, time: 0.45, struct: 0.50, halo: 1.00 },
+      loop: 'the wash builds and sustains',
+      desc: 'Resonator off, Dense at full. The reverb inside the loop feeds itself: a few hits grow over about ten seconds into a full, sustained wash. Turn Regen below two thirds to let it die away.' },
+    { name: 'Tape echo', zone: 1, model: 0,
+      v: { mix: 0.45, rep: 0.55, color: 0.35, res: 0.50, time: 0.60, struct: 0.50, halo: 0.20 },
+      shift: { size: 0.50, index: 0.20 },
+      loop: 'echoes fade out',
+      desc: 'A dark echo with tape wobble and chorus. Set the panel as shown. Then hold FSU, turn Size to noon and Index to about half past nine, and let go. Finally turn Size and Index back to where the panel shows them, so they pick their main jobs up again.' },
+    { name: 'Clocked echo', zone: 1, model: 0, sync: true,
+      v: { mix: 0.50, rep: 0.50, color: 0.50, res: 0.50, time: 0.364, struct: 0.50, halo: 0.30 },
+      loop: 'echoes fade out',
+      desc: 'Patch a clock into the FSU jack, or tap FSU twice. Size now picks a ratio of the beat, here one half, so you get two echoes per beat. Change the tempo and the echoes crossfade to the new time. Flip the bottom switch to leave a tapped tempo.' },
+    { name: 'Comb', zone: 0, model: 0,
+      v: { mix: 0.50, rep: 0.72, color: 0.50, res: 0.50, time: 0.50, struct: 0.50, halo: 0.00 },
+      loop: 'rings briefly, then fades',
+      desc: 'Short zone, resonator off. The delay itself becomes the pitch, about 100 Hz here. Sweep Size by hand or CV for flanging and Karplus-style plucks.' },
+    { name: 'Frozen loop', zone: 2, model: 0, hold: true,
+      v: { mix: 0.60, rep: 0.50, color: 0.50, res: 0.50, time: 0.20, struct: 0.50, halo: 0.15 },
+      loop: 'frozen while FSU is held, softening slowly',
+      desc: 'Long zone at about a second and a half. Play a phrase, then hold FSU to freeze it. The loop keeps going while you hold and softens slowly over many passes. Flip the top switch to DST or SHM while it loops to hear the resonator ring on the frozen material.' }
+  ];
+
+  function $(id) { return document.getElementById(id); }
+  var ns = 'http://www.w3.org/2000/svg';
+  function el(tag, attrs, parent) {
+    var e = document.createElementNS(ns, tag);
+    Object.keys(attrs).forEach(function (k) { e.setAttribute(k, attrs[k]); });
+    parent.appendChild(e); return e;
+  }
+
+  // jacks in the printed order: row 1 Blend Tone Regen Dense, row 2 Speed Index Size FSU, row 3 audio
+  var JACKS = [
+    [['MIX', 'mix'], ['COLOR', 'color'], ['REPEATS', 'rep'], ['HALO', 'halo']],
+    [['RESONATE', 'res'], ['STRUCTURE', 'struct'], ['TIME', 'time'], ['CLOCK', 'fsu']],
+    [['IN L', null], ['IN R', null], ['OUT L', null], ['OUT R', null]]
+  ];
+  var JX = [32, 109, 188, 265], JY = [492, 575, 657];
+  var host = $('jacks');
+  JACKS.forEach(function (row, r) {
+    row.forEach(function (j, c) {
+      var g = el('g', { transform: 'translate(' + JX[c] + ' ' + JY[r] + ')' }, host);
+      if (j[1]) { g.setAttribute('class', 'ctl'); g.setAttribute('data-ctl', j[1]); }
+      if (j[1]) el('circle', { 'class': 'ring', r: 25 }, g);
+      el('polygon', { 'class': 'nut', points: '0,-21 18.2,-10.5 18.2,10.5 0,21 -18.2,10.5 -18.2,-10.5' }, g);
+      el('circle', { 'class': 'nut-in', r: 14 }, g);
+      el('circle', { 'class': 'hole', r: 9.5 }, g);
+      var t = el('text', { 'class': 'p-jack', y: -28, 'text-anchor': 'middle' }, g);
+      t.textContent = j[0];
+    });
+  });
+
+  function fmtTime(ms) {
+    if (ms >= 1000) return (ms / 1000).toFixed(ms >= 3000 ? 1 : 2) + ' s';
+    if (ms >= 10) return Math.round(ms) + ' ms';
+    return ms.toFixed(1) + ' ms';
+  }
+
+  function setSwitch(lever, prefix, pos) {
+    $(lever).setAttribute('cx', (pos - 1) * 6.5);
+    for (var i = 0; i < 3; i++) $(prefix + i).setAttribute('class', 'p-opt' + (i === pos ? ' on' : ''));
+  }
+
+  // where a knob points, as a clock time: 0 = 7:30, 0.5 = 12, 1 = 4:30
+  function clockPos(v) {
+    var h = Math.round((7.5 + v * 9) * 2) / 2;
+    if (h >= 13) h -= 12;
+    var whole = Math.floor(h);
+    return h === 12 ? 'noon' : (h === whole ? whole + " o'clock" : 'half past ' + whole);
+  }
+
+  // the shift layer, using the same mapping as src/panel_logic.h
+  function shiftText(sh) {
+    if (!sh) return 'nothing: everything on the shift layer as it starts';
+    var parts = [];
+    if (sh.size !== undefined) {
+      var wow = sh.size < 0.03 ? 0 : (sh.size - 0.03) / 0.97;
+      parts.push('Size at ' + clockPos(sh.size) + ': wow ' + Math.round(wow * 100) + '%');
+    }
+    if (sh.index !== undefined) {
+      var m = sh.index - 0.5, span = 0.5 - 0.06;
+      if (m < -0.06) parts.push('Index at ' + clockPos(sh.index) + ': chorus ' + Math.round((-m - 0.06) / span * 100) + '%');
+      else if (m > 0.06) parts.push('Index at ' + clockPos(sh.index) + ': ensemble ' + Math.round((m - 0.06) / span * 100) + '%');
+    }
+    if (sh.speed !== undefined) parts.push('Speed at ' + clockPos(sh.speed) + ': depth ' + Math.round(sh.speed * 100) + '%');
+    if (sh.tone !== undefined) parts.push('Tone at ' + clockPos(sh.tone) + ': position ' + Math.round(sh.tone * 100) + '%');
+    if (sh.blend !== undefined) parts.push('Blend at ' + clockPos(sh.blend) + ': ring level ' + Math.round(sh.blend * 100) + '%');
+    if (sh.regen !== undefined) {
+      var t = sh.regen - 0.5;
+      parts.push('Regen at ' + clockPos(sh.regen) + ': ring time ' + (t < -0.06 ? 'shorter' : (t > 0.06 ? 'longer' : 'follows Regen')));
+    }
+    return parts.join(' · ');
+  }
+
+  function show(i) {
+    var p = PATCHES[i];
+    KNOBS.forEach(function (k) {
+      $('k-' + k).setAttribute('transform', 'rotate(' + (-135 + 270 * p.v[k]).toFixed(1) + ')');
+    });
+    setSwitch('lev-t', 't-', p.model);
+    setSwitch('lev-b', 'b-', p.zone);
+
+    var zone = p.zone, model = MODELS[p.model];
+    var ms = ZONE_MIN[zone] * Math.pow(ZONE_MAX[zone] / ZONE_MIN[zone], p.v.time);
+    var rep = p.v.rep * MAX_REPEATS;
+    var midi = Math.round(NOTE_MIN + p.v.res * NOTE_RANGE);
+    var hz = 440 * Math.pow(2, (midi - 69) / 12);
+
+    $('ro-time').textContent = p.sync
+      ? RATIOS[Math.round(p.v.time * 11)] + ' of the beat · needs a clock or two taps'
+      : fmtTime(ms) + ' · ' + ZONE_NAME[zone] + (model === 'off' ? '' : ' · rounds to fit the note');
+    $('ro-rep').textContent = Math.round(rep * 100) + '%';
+    $('ro-note').textContent = model === 'off' ? 'resonator off'
+      : NOTES[midi % 12] + (Math.floor(midi / 12) - 1) + ' · ' + Math.round(hz) + ' Hz';
+    $('ro-loop').textContent = p.loop;
+    $('ro-shift').textContent = shiftText(p.shift);
+
+    // LEDs as the firmware would drive them
+    ['led1', 'led2'].forEach(function (id) {
+      var e = $(id);
+      e.style.fill = p.sync ? 'var(--led-white)' : ZONE_VAR[zone];
+      if (ms >= 333 && !p.sync) { e.classList.add('pulse'); e.style.animationDuration = Math.round(ms) + 'ms'; }
+      else { e.classList.remove('pulse'); e.style.animationDuration = ''; }
+    });
+    var l3 = $('led3');
+    if (p.hold) { l3.style.fill = 'var(--led-white)'; l3.style.fillOpacity = 1; }
+    else { l3.style.fill = 'var(--r-string)'; l3.style.fillOpacity = (0.2 + 0.8 * p.v.rep).toFixed(2); }
+    var l4 = $('led4');
+    l4.style.fill = MODEL_VAR[model];
+    l4.style.fillOpacity = model === 'off' ? (0.3 + 0.7 * p.v.halo).toFixed(2) : 1;
+
+    $('patch-desc').textContent = p.desc;
+    Array.prototype.forEach.call(document.querySelectorAll('.patch'), function (b, j) {
+      b.setAttribute('aria-pressed', j === i ? 'true' : 'false');
+    });
+    try { localStorage.setItem('resonata-patch-v4', String(i)); } catch (e) {}
+  }
+
+  var bar = $('patches');
+  PATCHES.forEach(function (p, i) {
+    var b = document.createElement('button');
+    b.type = 'button'; b.className = 'patch'; b.id = 'patch-' + i; b.textContent = p.name;
+    b.addEventListener('click', function () { show(i); });
+    bar.appendChild(b);
+  });
+
+  // point at a row or a control: light up the row, the knob and its CV jack
+  function mark(ctl, on) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-ctl="' + ctl + '"]'), function (x) {
+      x.classList.toggle('hl', on);
+    });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('[data-ctl]'), function (x) {
+    var c = x.getAttribute('data-ctl');
+    x.addEventListener('mouseenter', function () { mark(c, true); });
+    x.addEventListener('mouseleave', function () { mark(c, false); });
+    x.addEventListener('click', function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.hl'), function (y) { y.classList.remove('hl'); });
+      mark(c, true);
+    });
+  });
+
+  var start = 0;
+  try { var s = parseInt(localStorage.getItem('resonata-patch-v4'), 10); if (s >= 0 && s < PATCHES.length) start = s; } catch (e) {}
+  show(start);
+})();
+</script>
+</body>
+</html>

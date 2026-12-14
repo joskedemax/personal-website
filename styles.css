@@ -211,6 +211,7 @@ a.card:hover h3 { color: var(--signal); }
 .project .card > :not(h3) { grid-column: auto; }
 .project:hover { color: var(--ink); }
 .project:hover h3 { color: var(--signal); }
+.project + .project { margin-top: 64px; }
 
 /* ---------- knob selector ---------- */
 .selector { align-items: center; }
@@ -346,6 +347,7 @@ a.card:hover h3 { color: var(--signal); }
   .photos { grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
   .photos figure:nth-child(2) { margin-top: 72px; }
   .project { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 44px; align-items: center; }
+  .project + .project { margin-top: 88px; }
   .selector { grid-template-columns: 300px minmax(0, 1fr); gap: 56px; }
   .dock { right: 24px; bottom: 24px; }
 }
