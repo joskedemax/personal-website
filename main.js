@@ -86,21 +86,165 @@
   })();
 
   /* --------------------------------------------------------------- gauge */
-  const gauge = $('gauge');
   const gaugeLabel = $('gauge-label');
   const sections = [...document.querySelectorAll('[data-section]')];
   const needle = spring(140, 13);
-  let needleNode;
+  const grow = spring(150, 18);            // 0 = just the small gauge in the button, 1 = the ring out around it
+
+  // The gauge in the corner is the menu button. Opened, the button itself becomes the menu: its
+  // outline grows into a ring with the section names on it, most of it off the screen, and only
+  // the label and the hand are left in the corner. The orange hand does not move: you turn the
+  // ring until the section you want sits under it, and the page follows.
+  const SWEEP = 100;                       // the small gauge runs from -100 to +100 degrees
+  const HOLD = -45;                        // where the fixed hand points while the ring is out
+  const STEP = 30;                         // degrees of ring between two sections
+  const R = 132;                           // radius of the ring
+  const PIVOT = 171;                       // the gauge's centre inside the 200-wide drawing
+  const STUB = 13.6;                       // length of the needle while it is the small gauge
+  const HUB = 29;                          // from the gauge's centre to the edge of the button: half the button's height
+  const count = sections.length;
+  const root = document.documentElement;
+  const dock = $('dock');
+  const field = document.querySelector('.field');
+  const fan = $('fan');
+  const gauge = $('gauge');
+  const menuButton = $('menu-button');
+  const tops = sections.map(() => 0);      // where each section starts on the page, refreshed every frame
+  const menuNames = [];
+  let pos = 0;                             // where the page is, counted in sections: 2.5 is halfway from the third to the fourth
+  let face, stub, ring, hand, bead, shell, shellEdge, chrome = -1, menuOpen = false, menuDrag = null, closeTimer = 0, aim = 0, aimAt = 0;
+
   (function buildGauge() {
-    el('path', { class: 'hair', d: arc(30, -120, 120) }, gauge);
-    sections.forEach((_, i) => {
-      const a = -120 + (240 * i) / (sections.length - 1);
-      el('line', { class: 'tick', x1: 0, y1: -30, x2: 0, y2: -24, transform: `rotate(${a})` }, gauge);
-    });
-    needleNode = el('line', { class: 'needle', x1: 0, y1: 7, x2: 0, y2: -22 }, gauge);
-    el('circle', { class: 'pin', r: 3 }, gauge);
-    needle.x = needle.target = -120;
+    face = el('g', {}, gauge);
+    el('path', { class: 'hair', d: arc(16.5, -SWEEP, SWEEP) }, face);
+    for (let i = 0; i < count; i++) {
+      el('line', { class: 'tick', x1: 0, y1: -16.5, x2: 0, y2: -13.2, transform: `rotate(${-SWEEP + (2 * SWEEP * i) / (count - 1)})` }, face);
+    }
+    stub = el('line', { class: 'needle', x1: 0, y1: 3.5, x2: 0, y2: -STUB }, gauge);
+    el('circle', { class: 'pin', r: 1.8 }, gauge);
   })();
+
+  // The ring is drawn with the first section at the top; turning the whole group brings another one under the hand.
+  (function buildRing() {
+    const defs = el('defs', {}, fan);
+    const g = el('g', { transform: `translate(${PIVOT} ${PIVOT})` }, fan);
+    // No plate behind the ring. Each line only carries a thin edge in the colour of the page,
+    // invisible on the bare page, so it still reads where it crosses a photo or a line of text.
+    // The shell is the button's own outline: a pill when shut, the ring when open, set every frame.
+    shellEdge = el('rect', { class: 'edge' }, g);
+    shell = el('rect', { class: 'hair' }, g);
+    hand = el('line', { class: 'needle', x1: 0, y1: 0, x2: 0, y2: -STUB }, g);
+    ring = el('g', {}, g);
+    const steps = (count - 1) * 5;
+    for (let i = 0; i < count; i++) el('line', { class: 'edge', x1: 0, y1: -R, x2: 0, y2: -(R - 11), transform: `rotate(${i * STEP})` }, ring);
+    for (let k = 0; k <= steps; k++) {
+      const major = k % 5 === 0;
+      el('line', { class: major ? 'tick' : 'tick minor', x1: 0, y1: -R, x2: 0, y2: major ? -(R - 11) : -(R - 5),
+        transform: `rotate(${((k * STEP) / 5).toFixed(2)})` }, ring);
+    }
+    sections.forEach((s, i) => {
+      el('path', { id: `ring-arc-${i}`, d: arc(R + 8, i * STEP - 14, i * STEP + 14) }, defs);
+      const text = el('text', { class: 'name' }, ring);
+      el('textPath', { href: `#ring-arc-${i}`, startOffset: '50%' }, text).textContent = s.dataset.section.toUpperCase();
+      menuNames.push(text);
+    });
+    bead = el('circle', { class: 'bead', r: 0 }, g);
+  })();
+
+  function posFromY(y) {
+    let i = 0;
+    while (i < count - 1 && y >= tops[i + 1]) i++;
+    if (i >= count - 1) return count - 1;
+    return i + clamp((y - tops[i]) / Math.max(1, tops[i + 1] - tops[i]), 0, 1);
+  }
+  function yFromPos(p) {
+    const i = Math.min(count - 2, Math.floor(p));
+    return tops[i] + (tops[i + 1] - tops[i]) * (p - i);
+  }
+  const goSection = (i) => scrollTo(0, tops[clamp(i, 0, count - 1)]);
+
+  function setMenu(open, refocus) {
+    clearTimeout(closeTimer);
+    menuOpen = open;
+    dock.classList.toggle('open', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+    if (refocus) menuButton.focus({ preventScroll: true });
+  }
+  function markMenu(name) {
+    sections.forEach((s, i) => menuNames[i].classList.toggle('on', s.dataset.section === name));
+  }
+  // Pointer -> angle around the gauge's centre, and distance from it in drawing units.
+  function ringPoint(e) {
+    const r = fan.getBoundingClientRect();
+    const u = r.width / 200;
+    const dx = e.clientX - (r.left + PIVOT * u);
+    const dy = e.clientY - (r.top + PIVOT * u);
+    return { a: (Math.atan2(dx, -dy) * 180) / Math.PI, d: Math.hypot(dx, dy) / u };
+  }
+  menuButton.addEventListener('click', () => setMenu(!menuOpen));
+  fan.addEventListener('pointerdown', (e) => {
+    if (e.button || !menuOpen) return;
+    clearTimeout(closeTimer);
+    try { fan.setPointerCapture(e.pointerId); } catch (_) {}
+    menuDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, pos, a: ringPoint(e).a, t: performance.now(), v: 0 };
+  });
+  fan.addEventListener('pointermove', (e) => {
+    if (!menuDrag || e.pointerId !== menuDrag.id) return;
+    if (!menuDrag.moved) {
+      if (Math.hypot(e.clientX - menuDrag.x, e.clientY - menuDrag.y) < 6) return;
+      menuDrag.moved = true;
+      menuDrag.pos = pos;
+      root.style.scrollBehavior = 'auto';              // the page follows the ring directly while you turn it
+    }
+    const q = ringPoint(e);
+    if (q.d < 22) return;                              // too close to the centre to tell which way it turns
+    // The ring turns with your finger: clockwise brings earlier sections under the hand.
+    const turned = ((q.a - menuDrag.a + 540) % 360) - 180;
+    const now = performance.now();
+    const before = menuDrag.pos;
+    menuDrag.pos = clamp(before - turned / STEP, 0, count - 1);
+    menuDrag.v = menuDrag.v * 0.6 + ((menuDrag.pos - before) / Math.max(0.008, (now - menuDrag.t) / 1000)) * 0.4;
+    menuDrag.a = q.a;
+    menuDrag.t = now;
+    scrollTo(0, yFromPos(menuDrag.pos));
+  });
+  const menuRelease = (e) => {
+    if (!menuDrag || e.pointerId !== menuDrag.id) return;
+    const g = menuDrag;
+    menuDrag = null;
+    root.style.scrollBehavior = '';
+    if (e.type === 'pointercancel') return;
+    if (g.moved) {
+      // Let go: the ring carries on a little if you flicked it, then settles on the nearest section.
+      const carry = performance.now() - g.t < 90 ? clamp(g.v * 0.14, -1.4, 1.4) : 0;
+      goSection(Math.round(g.pos + carry));
+      return;
+    }
+    const q = ringPoint(e);
+    const i = Math.round(pos + (q.a - HOLD) / STEP);   // the section whose name is under the tap
+    if (q.d < R - 30 || q.d > R + 32 || i < 0 || i > count - 1) { setMenu(false); return; }   // a tap off the ring closes it
+    goSection(i);
+    closeTimer = setTimeout(() => setMenu(false), 800);
+  };
+  fan.addEventListener('pointerup', menuRelease);
+  fan.addEventListener('pointercancel', menuRelease);
+  document.addEventListener('pointerdown', (e) => {
+    if (menuOpen && !e.target.closest('.dock')) setMenu(false);
+  });
+  // While it is open the arrow keys step from section to section, wherever the focus is.
+  document.addEventListener('keydown', (e) => {
+    if (!menuOpen || e.altKey || e.ctrlKey || e.metaKey) return;
+    if (e.key === 'Escape') { setMenu(false, true); return; }
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step && e.key !== 'Home' && e.key !== 'End') return;
+    e.preventDefault();
+    const now = performance.now();
+    const from = now - aimAt < 900 ? aim : Math.round(pos);
+    aim = e.key === 'Home' ? 0 : e.key === 'End' ? count - 1 : clamp(from + step, 0, count - 1);
+    aimAt = now;
+    goSection(aim);
+  });
+  markMenu(sections[0].dataset.section);
 
   function arc(r, from, to) {
     const p = (deg) => {
@@ -246,7 +390,7 @@
   const tilts = [...document.querySelectorAll('.tilt')].map((node) => ({ node, dir: Number(node.dataset.dir) || 1 }));
   const IDLE = 5;            // deg/s the dial drifts when nothing happens
   let angle = 0, omega = IDLE, sway = 0, reelAngle = 0;
-  let lastY = scrollY, lastT = performance.now(), current = '';
+  let lastY = scrollY, lastT = performance.now(), current = '', wasOnField = null;
 
 /* ------------------------------------------------------ balloon string */
   // Each work entry is a knot on one string. Knots pull on their neighbours,
@@ -378,13 +522,53 @@
     }
 
     // Scroll gauge.
-    const max = document.documentElement.scrollHeight - innerHeight;
-    needle.target = -120 + 240 * (max > 0 ? clamp(y / max, 0, 1) : 0);
-    needle.step(dt);
-    needleNode.style.transform = `rotate(${needle.x.toFixed(2)}deg)`;
+    // The needle points at the section you are in; between two ticks it is partway to the next one.
+    const max = Math.max(0, root.scrollHeight - innerHeight);
     let name = sections[0].dataset.section;
-    for (const s of sections) if (s.getBoundingClientRect().top < innerHeight * 0.45) name = s.dataset.section;
-    if (name !== current) { current = name; gaugeLabel.textContent = name; }
+    sections.forEach((s, i) => {
+      const top = s.getBoundingClientRect().top;
+      tops[i] = i ? Math.min(max, Math.round(top + y)) : 0;
+      if (top < innerHeight * 0.45) name = s.dataset.section;
+    });
+    pos = posFromY(y);
+    if (menuDrag && menuDrag.moved) { needle.x = needle.target = menuDrag.pos; needle.v = 0; }   // under your finger
+    else { needle.target = pos; needle.step(dt); }
+    grow.target = menuOpen ? 1 : 0;
+    grow.step(dt);
+    const g = grow.x, open = clamp(g, 0, 1), at = needle.x / (count - 1);
+    // Closed, the needle reads the small gauge. Open, it swings to its fixed place and reaches out
+    // to the ring, and from then on it is the ring that turns.
+    const handAngle = (-SWEEP + 2 * SWEEP * at) * (1 - open) + HOLD * open;
+    const handReach = STUB + (R - 15 - STUB) * Math.max(0, g);
+    const turn = `rotate(${handAngle.toFixed(2)})`;
+    stub.setAttribute('transform', turn);
+    face.style.opacity = (1 - clamp(g * 2.5, 0, 1)).toFixed(3);
+    fan.style.visibility = g > 0.004 ? 'visible' : 'hidden';
+    hand.setAttribute('transform', turn);
+    hand.setAttribute('y2', (-handReach).toFixed(2));
+    bead.setAttribute('transform', `${turn} translate(0 ${(-handReach).toFixed(2)})`);
+    bead.setAttribute('r', (3.5 * open).toFixed(2));
+    // The button's outline grows from the pill into the ring, and the marks and names ride out on it.
+    const out = Math.max(0, g);
+    const half = HUB + (R - HUB) * out;
+    const reachLeft = menuButton.offsetWidth - HUB;
+    const left = reachLeft + (R - reachLeft) * out;
+    for (const node of [shellEdge, shell]) {
+      node.setAttribute('x', (-left).toFixed(2));
+      node.setAttribute('y', (-half).toFixed(2));
+      node.setAttribute('width', (left + half).toFixed(2));
+      node.setAttribute('height', (2 * half).toFixed(2));
+      node.setAttribute('rx', half.toFixed(2));
+      node.style.opacity = clamp(g * 8, 0, 1).toFixed(3);
+    }
+    const plate = (1 - clamp(g * 8, 0, 1)).toFixed(3);   // the button's own frosted plate lets go as the outline takes over
+    if (plate !== chrome) { chrome = plate; dock.style.setProperty('--chrome', plate); }
+    ring.setAttribute('transform', `rotate(${(HOLD - STEP * needle.x - 30 * (1 - g)).toFixed(2)}) scale(${(half / R).toFixed(4)})`);
+    ring.style.opacity = clamp(g * 1.6, 0, 1).toFixed(3);
+    // Over the orange field the ring takes the field's own ink and white marks.
+    const onField = field.getBoundingClientRect().bottom > innerHeight - 100;
+    if (onField !== wasOnField) { wasOnField = onField; dock.classList.toggle('on-field', onField); }
+    if (name !== current) { current = name; gaugeLabel.textContent = name; markMenu(name); }
 
     // Knob.
     if (!drag) knobSpring.step(dt);

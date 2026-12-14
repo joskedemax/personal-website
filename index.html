@@ -168,9 +168,12 @@
   <p class="label links"><a href="https://www.linkedin.com/in/joris-van-genechten-436b4251/" rel="noopener">LinkedIn</a> <a href="https://soundcloud.com/joskedemax" rel="noopener">SoundCloud</a></p>
 </footer>
 
-<div class="gauge" aria-hidden="true">
-  <span id="gauge-label">Intro</span>
-  <svg id="gauge" viewBox="-40 -40 80 80"></svg>
+<div class="dock" id="dock">
+  <svg id="fan" viewBox="0 0 200 200" aria-hidden="true"></svg>
+  <button class="gauge" id="menu-button" type="button" aria-expanded="false">
+    <span class="sr">Section dial. You are at: </span><span id="gauge-label">Intro</span>
+    <svg id="gauge" viewBox="-22 -22 44 44" aria-hidden="true"></svg>
+  </button>
 </div>
 
 <script src="main.js"></script>
