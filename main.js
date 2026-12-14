@@ -86,34 +86,23 @@
   })();
 
   /* --------------------------------------------------------------- gauge */
-  const gauge = $('gauge');
   const gaugeLabel = $('gauge-label');
   const sections = [...document.querySelectorAll('[data-section]')];
   const needle = spring(140, 13);
-  let needleNode;
-  (function buildGauge() {
-    el('path', { class: 'hair', d: arc(30, -120, 120) }, gauge);
-    sections.forEach((_, i) => {
-      const a = -120 + (240 * i) / (sections.length - 1);
-      el('line', { class: 'tick', x1: 0, y1: -30, x2: 0, y2: -24, transform: `rotate(${a})` }, gauge);
-    });
-    needleNode = el('line', { class: 'needle', x1: 0, y1: 7, x2: 0, y2: -22 }, gauge);
-    el('circle', { class: 'pin', r: 3 }, gauge);
-  })();
 
-  // The gauge doubles as the menu button. The menu is the same gauge grown large:
-  // section names sit around the rim and the needle can be dragged or tapped.
-  const SWEEP = 100;                       // the big dial runs from -100 to +100 degrees
+  // The gauge is the menu button, and the menu is the gauge itself grown large: one drawing,
+  // shown small inside the button and large when opened, with the section names around its rim.
+  const SWEEP = 100;                       // the scale runs from -100 to +100 degrees
   const count = sections.length;
   const root = document.documentElement;
-  const menu = $('menu');
+  const dock = $('dock');
+  const field = document.querySelector('.field');
   const menuDial = $('menu-dial');
   const menuButton = $('menu-button');
-  const bigNeedle = spring(150, 14);
   const tops = sections.map(() => 0);      // where each section starts on the page, refreshed every frame
   const menuNames = [];
   let pos = 0;                             // where the page is, counted in sections: 2.5 is halfway from the third to the fourth
-  let bigNeedleNode, menuRead, menuDrag = null, closeTimer = 0, aim = 0, aimAt = 0;
+  let needleNode, menuRead, menuOpen = false, menuDrag = null, closeTimer = 0, aim = 0, aimAt = 0;
 
   (function buildMenuDial() {
     const defs = el('defs', {}, menuDial);
@@ -121,7 +110,7 @@
     const steps = (count - 1) * 5;
     for (let k = 0; k <= steps; k++) {
       const major = k % 5 === 0;
-      el('line', { class: major ? 'tick' : 'tick minor', x1: 0, y1: -102, x2: 0, y2: major ? -88 : -96,
+      el('line', { class: major ? 'tick' : 'tick minor', x1: 0, y1: -102, x2: 0, y2: major ? -86 : -96,
         transform: `rotate(${(-SWEEP + (2 * SWEEP * k) / steps).toFixed(2)})` }, menuDial);
     }
     sections.forEach((s, i) => {
@@ -131,12 +120,12 @@
       el('textPath', { href: `#menu-arc-${i}`, startOffset: '50%' }, text).textContent = s.dataset.section.toUpperCase();
       menuNames.push(text);
     });
-    bigNeedleNode = el('g', {}, menuDial);
-    el('line', { class: 'needle', x1: 0, y1: 16, x2: 0, y2: -84 }, bigNeedleNode);
-    el('circle', { class: 'bead', cy: -84, r: 6.5 }, bigNeedleNode);
-    el('circle', { class: 'pin', r: 5 }, menuDial);
-    menuRead = el('text', { class: 'read', y: 66 }, menuDial);
-    el('text', { class: 'tip', y: 88 }, menuDial).textContent = 'TURN OR TAP';
+    needleNode = el('g', {}, menuDial);
+    el('line', { class: 'needle', x1: 0, y1: 18, x2: 0, y2: -84 }, needleNode);
+    el('line', { class: 'bead', x1: 0, y1: -84, x2: 0, y2: -84.01 }, needleNode);   // a dot that keeps its size
+    el('line', { class: 'pin', x1: 0, y1: 0, x2: 0, y2: -0.01 }, menuDial);
+    menuRead = el('text', { class: 'read', y: 62 }, menuDial);
+    el('text', { class: 'tip', y: 80 }, menuDial).textContent = 'TURN OR TAP';
   })();
 
   function posFromY(y) {
@@ -153,12 +142,14 @@
 
   function setMenu(open, refocus) {
     clearTimeout(closeTimer);
-    menu.classList.toggle('open', open);
+    menuOpen = open;
+    dock.classList.toggle('open', open);
     menuButton.setAttribute('aria-expanded', String(open));
-    if (open) {
-      bigNeedle.x = pos - 1.2; bigNeedle.v = 0;         // the needle sweeps up to where you are
-      menuDial.focus({ preventScroll: true });
-    } else if (refocus) menuButton.focus({ preventScroll: true });
+    menuDial.setAttribute('aria-hidden', String(!open));
+    menuDial.setAttribute('tabindex', open ? '0' : '-1');
+    if (open) menuDial.focus({ preventScroll: true });
+    else if (refocus) menuButton.focus({ preventScroll: true });
+    else if (document.activeElement === menuDial) menuDial.blur();
   }
   function markMenu(name) {
     sections.forEach((s, i) => {
@@ -177,9 +168,9 @@
     const a = (Math.atan2(dx, -dy) * 180) / Math.PI;
     return { a, d: Math.hypot(dx, dy) / (r.width / 2), p: ((clamp(a, -SWEEP, SWEEP) + SWEEP) / (2 * SWEEP)) * (count - 1) };
   }
-  menuButton.addEventListener('click', () => setMenu(!menu.classList.contains('open')));
+  menuButton.addEventListener('click', () => setMenu(!menuOpen));
   menuDial.addEventListener('pointerdown', (e) => {
-    if (e.button) return;
+    if (e.button || !menuOpen) return;
     clearTimeout(closeTimer);
     try { menuDial.setPointerCapture(e.pointerId); } catch (_) {}
     menuDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, pos };
@@ -204,7 +195,7 @@
     if (e.type === 'pointercancel') return;
     if (g.moved) { goSection(Math.round(g.pos)); return; }          // let go: settle on the nearest section
     const q = dialPoint(e);
-    if (q.d < 0.16 || Math.abs(q.a) > SWEEP + 22) { setMenu(false); return; }   // the middle or the foot closes it
+    if (q.d < 0.16 || q.d > 1.02 || Math.abs(q.a) > SWEEP + 22) { setMenu(false); return; }   // the middle, the foot or beyond the rim closes it
     goSection(Math.round(q.p));
     closeTimer = setTimeout(() => setMenu(false), 800);
   };
@@ -222,10 +213,10 @@
     } else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setMenu(false, true); }
   });
   document.addEventListener('pointerdown', (e) => {
-    if (menu.classList.contains('open') && !e.target.closest('.dock')) setMenu(false);
+    if (menuOpen && !e.target.closest('.dock')) setMenu(false);
   });
   document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && menu.classList.contains('open')) setMenu(false, true);
+    if (e.key === 'Escape' && menuOpen) setMenu(false, true);
   });
   markMenu(sections[0].dataset.section);
 
@@ -373,7 +364,7 @@
   const tilts = [...document.querySelectorAll('.tilt')].map((node) => ({ node, dir: Number(node.dataset.dir) || 1 }));
   const IDLE = 5;            // deg/s the dial drifts when nothing happens
   let angle = 0, omega = IDLE, sway = 0, reelAngle = 0;
-  let lastY = scrollY, lastT = performance.now(), current = '';
+  let lastY = scrollY, lastT = performance.now(), current = '', wasOnField = null;
 
 /* ------------------------------------------------------ balloon string */
   // Each work entry is a knot on one string. Knots pull on their neighbours,
@@ -514,14 +505,12 @@
       if (top < innerHeight * 0.45) name = s.dataset.section;
     });
     pos = posFromY(y);
-    needle.target = pos;
-    needle.step(dt);
-    needleNode.style.transform = `rotate(${(-120 + (240 * needle.x) / (count - 1)).toFixed(2)}deg)`;
-    if (menu.classList.contains('open')) {
-      if (menuDrag && menuDrag.moved) { bigNeedle.x = bigNeedle.target = menuDrag.pos; bigNeedle.v = 0; }
-      else { bigNeedle.target = pos; bigNeedle.step(dt); }
-      bigNeedleNode.style.transform = `rotate(${(-SWEEP + (2 * SWEEP * bigNeedle.x) / (count - 1)).toFixed(2)}deg)`;
-    }
+    if (menuDrag && menuDrag.moved) { needle.x = needle.target = menuDrag.pos; needle.v = 0; }   // under your finger
+    else { needle.target = pos; needle.step(dt); }
+    needleNode.style.transform = `rotate(${(-SWEEP + (2 * SWEEP * needle.x) / (count - 1)).toFixed(2)}deg)`;
+    // Over the orange field the open dial takes the field's own ink and white marks.
+    const onField = field.getBoundingClientRect().bottom > innerHeight - 140;
+    if (onField !== wasOnField) { wasOnField = onField; dock.classList.toggle('on-field', onField); }
     if (name !== current) { current = name; gaugeLabel.textContent = name; markMenu(name); }
 
     // Knob.
