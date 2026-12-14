@@ -102,6 +102,41 @@
     needle.x = needle.target = -120;
   })();
 
+  // The gauge doubles as the menu button.
+  const menu = $('menu');
+  const menuButton = $('menu-button');
+  const menuLinks = [...menu.querySelectorAll('a')];
+  function setMenu(open, refocus) {
+    menu.classList.toggle('open', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+    if (!open && refocus) menuButton.focus();
+  }
+  function markMenu(name) {
+    menuLinks.forEach((a) => {
+      if (a.dataset.name === name) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
+    });
+  }
+  menuButton.addEventListener('click', () => {
+    const open = !menu.classList.contains('open');
+    setMenu(open);
+    if (open) (menuLinks.find((a) => a.hasAttribute('aria-current')) || menuLinks[0]).focus({ preventScroll: true });
+  });
+  menuLinks.forEach((a) => a.addEventListener('click', () => setMenu(false)));
+  document.addEventListener('pointerdown', (e) => {
+    if (menu.classList.contains('open') && !e.target.closest('.dock')) setMenu(false);
+  });
+  document.addEventListener('keydown', (e) => {
+    if (!menu.classList.contains('open')) return;
+    if (e.key === 'Escape') { setMenu(false, true); return; }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const i = menuLinks.indexOf(document.activeElement);
+    const n = menuLinks.length;
+    menuLinks[(i + (e.key === 'ArrowDown' ? 1 : n - 1) + n) % n].focus({ preventScroll: true });
+  });
+  markMenu(sections[0].dataset.section);
+
   function arc(r, from, to) {
     const p = (deg) => {
       const t = ((deg - 90) * Math.PI) / 180;
@@ -384,7 +419,7 @@
     needleNode.style.transform = `rotate(${needle.x.toFixed(2)}deg)`;
     let name = sections[0].dataset.section;
     for (const s of sections) if (s.getBoundingClientRect().top < innerHeight * 0.45) name = s.dataset.section;
-    if (name !== current) { current = name; gaugeLabel.textContent = name; }
+    if (name !== current) { current = name; gaugeLabel.textContent = name; markMenu(name); }
 
     // Knob.
     if (!drag) knobSpring.step(dt);

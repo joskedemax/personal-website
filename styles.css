@@ -270,15 +270,40 @@ a.card:hover h3 { color: var(--signal); }
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
   margin: 0 var(--gutter); padding: 26px 0 120px; border-top: 1px solid var(--line);
 }
-.gauge {
-  position: fixed; right: 14px; bottom: 14px; z-index: 30;
-  display: flex; align-items: center; gap: 10px;
-  padding: 6px 6px 6px 14px; border-radius: 999px;
+/* The gauge in the corner is the menu button: it shows where you are and opens the list of sections. */
+.dock { position: fixed; right: 14px; bottom: 14px; z-index: 30; display: grid; justify-items: end; gap: 8px; pointer-events: none; }
+.dock > * { pointer-events: auto; }
+.gauge, .menu {
   background: color-mix(in srgb, var(--panel) 82%, transparent);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   border: 1px solid var(--line);
   font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted);
 }
+.gauge {
+  display: flex; align-items: center; gap: 10px; margin: 0;
+  padding: 6px 6px 6px 14px; border-radius: 999px;
+  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  transition: border-color 0.2s, color 0.2s, transform 0.12s ease;
+}
+.gauge:hover, .gauge[aria-expanded="true"] { border-color: var(--ink); color: var(--ink); }
+.gauge:active { transform: scale(0.96); }
+.gauge:focus-visible, .menu a:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.menu {
+  display: grid; min-width: 11.5rem; padding: 6px; border-radius: 18px;
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  transform-origin: 100% 100%;
+  transition: opacity 0.16s ease, transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1.2), visibility 0s;
+}
+.menu:not(.open) { opacity: 0; transform: translateY(8px) scale(0.92); visibility: hidden; pointer-events: none; transition: opacity 0.14s ease, transform 0.14s ease, visibility 0s 0.14s; }
+.menu a {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 12px;
+  border-radius: 12px; color: var(--ink); text-decoration: none;
+}
+.menu a::before { content: ""; width: 10px; height: 1px; background: currentColor; opacity: 0.45; transition: width 0.2s, opacity 0.2s; }
+.menu a:hover { color: var(--signal); }
+.menu a[aria-current="true"] { color: var(--signal); }
+.menu a[aria-current="true"]::before { width: 18px; opacity: 1; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 #gauge { width: 44px; height: 44px; color: var(--ink); display: block; }
 #gauge .hair { stroke: currentColor; stroke-width: 1.5; fill: none; }
 #gauge .tick { stroke: currentColor; stroke-width: 1.5; opacity: 0.55; }
@@ -298,11 +323,12 @@ a.card:hover h3 { color: var(--signal); }
   .photos figure:nth-child(2) { margin-top: 72px; }
   .project { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 44px; align-items: center; }
   .selector { grid-template-columns: 300px minmax(0, 1fr); gap: 56px; }
-  .gauge { right: 24px; bottom: 24px; }
+  .dock { right: 24px; bottom: 24px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   #hobby { transition: none; }
+  .menu, .menu:not(.open), .gauge { transition: none; }
 }
-@media print { .gauge, .grain { display: none; } }
+@media print { .dock, .grain { display: none; } }

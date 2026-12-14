@@ -168,9 +168,19 @@
   <p class="label links"><a href="https://www.linkedin.com/in/joris-van-genechten-436b4251/" rel="noopener">LinkedIn</a> <a href="https://soundcloud.com/joskedemax" rel="noopener">SoundCloud</a></p>
 </footer>
 
-<div class="gauge" aria-hidden="true">
-  <span id="gauge-label">Intro</span>
-  <svg id="gauge" viewBox="-40 -40 80 80"></svg>
+<div class="dock">
+  <nav class="menu" id="menu" aria-label="Jump to a section">
+    <a href="#intro" data-name="Intro">Intro</a>
+    <a href="#work" data-name="Work">Work</a>
+    <a href="#family" data-name="Family">Family</a>
+    <a href="#outside" data-name="Outside">Outside</a>
+    <a href="#projects" data-name="Projects">Projects</a>
+    <a href="#music" data-name="Music">Music</a>
+  </nav>
+  <button class="gauge" id="menu-button" type="button" aria-expanded="false" aria-controls="menu">
+    <span class="sr">Menu. You are at: </span><span id="gauge-label">Intro</span>
+    <svg id="gauge" viewBox="-40 -40 80 80" aria-hidden="true"></svg>
+  </button>
 </div>
 
 <script src="main.js"></script>
