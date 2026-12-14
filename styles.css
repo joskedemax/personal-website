@@ -271,9 +271,9 @@ a.card:hover h3 { color: var(--signal); }
   margin: 0 var(--gutter); padding: 26px 0 120px; border-top: 1px solid var(--line);
 }
 /* The gauge in the corner is the menu button. Tapped, the button and its label stay where they
-   are and a quarter scale with the section names fans out around it, drawn straight onto the
-   page with nothing behind it. The scale sits under the button, so the needle comes out from
-   beneath the label instead of crossing it. */
+   are and a ring with the section names comes out around it, most of it off the screen, drawn
+   straight onto the page with nothing behind it. The hand stays put and you turn the ring. The
+   ring sits under the button, so the hand comes out from beneath the label instead of crossing it. */
 .dock {
   --dial-ink: var(--ink); --dial-soft: var(--muted); --dial-mark: var(--signal); --dial-hand: var(--signal); --dial-edge: var(--panel);
   position: fixed; right: 14px; bottom: 14px; z-index: 30; pointer-events: none;
@@ -302,21 +302,21 @@ a.card:hover h3 { color: var(--signal); }
 #gauge .needle { stroke: var(--signal); stroke-width: 1.5; stroke-linecap: round; }
 #gauge .pin { fill: currentColor; }
 #fan {
-  position: absolute; right: 0; bottom: 0; width: 270px; height: 270px; display: block; overflow: visible; visibility: hidden;
+  position: absolute; right: 0; bottom: 0; width: 200px; height: 200px; display: block; overflow: visible; visibility: hidden;
   font-family: var(--mono); color: var(--dial-ink); pointer-events: none;
   touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
 }
 .dock.open #fan { pointer-events: auto; cursor: grab; }
 .dock.open #fan:active { cursor: grabbing; }
-/* Lines keep the same hairline weight while the scale grows. */
+/* Lines keep the same hairline weight while the ring grows. */
 #fan line, #fan .hair { vector-effect: non-scaling-stroke; stroke: currentColor; stroke-width: 1; fill: none; transition: stroke 0.3s; }
-#fan .edge { stroke: var(--dial-edge); stroke-width: 3.5; stroke-linecap: round; fill: none; }
+#fan .edge { vector-effect: non-scaling-stroke; stroke: var(--dial-edge); stroke-width: 3.5; stroke-linecap: round; fill: none; }
 #fan .tick { opacity: 0.6; }
 #fan .minor { opacity: 0.3; }
 #fan .needle { stroke: var(--dial-hand); stroke-width: 1.5; stroke-linecap: round; }
 #fan .bead { fill: var(--dial-mark); transition: fill 0.3s; }
 #fan .name {
-  font-size: 9.5px; letter-spacing: 0.12em; text-anchor: middle; fill: var(--dial-soft);
+  font-size: 9px; letter-spacing: 0.12em; text-anchor: middle; fill: var(--dial-soft);
   stroke: var(--dial-edge); stroke-width: 2.5px; stroke-linejoin: round; paint-order: stroke; transition: fill 0.25s, stroke 0.3s;
 }
 #fan .name.on { fill: var(--dial-mark); }

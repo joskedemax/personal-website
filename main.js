@@ -89,15 +89,17 @@
   const gaugeLabel = $('gauge-label');
   const sections = [...document.querySelectorAll('[data-section]')];
   const needle = spring(140, 13);
-  const grow = spring(150, 18);            // 0 = just the small gauge in the button, 1 = the scale fanned out around it
+  const grow = spring(150, 18);            // 0 = just the small gauge in the button, 1 = the ring out around it
 
   // The gauge in the corner is the menu button. Opened, the button and its label stay where they
-  // are and a quarter scale with the section names fans out around it from the gauge's own centre.
-  // Nothing is drawn behind the scale: it sits straight on the page, under the button.
+  // are and a ring with the section names comes out around it from the gauge's own centre. Most
+  // of the ring is off the screen. The orange hand does not move: you turn the ring until the
+  // section you want sits under it, and the page follows.
   const SWEEP = 100;                       // the small gauge runs from -100 to +100 degrees
-  const A0 = -84, A1 = 0;                  // the open scale runs from the left of the button to straight above it
-  const R = 210;                           // radius of the open scale
-  const PIVOT = 241;                       // the gauge's centre inside the 270-wide drawing
+  const HOLD = -45;                        // where the fixed hand points while the ring is out
+  const STEP = 30;                         // degrees of ring between two sections
+  const R = 132;                           // radius of the ring
+  const PIVOT = 171;                       // the gauge's centre inside the 200-wide drawing
   const STUB = 13.6;                       // length of the needle while it is the small gauge
   const count = sections.length;
   const root = document.documentElement;
@@ -109,7 +111,7 @@
   const tops = sections.map(() => 0);      // where each section starts on the page, refreshed every frame
   const menuNames = [];
   let pos = 0;                             // where the page is, counted in sections: 2.5 is halfway from the third to the fourth
-  let face, stub, fanScale, hand, bead, menuOpen = false, menuDrag = null, closeTimer = 0, aim = 0, aimAt = 0;
+  let face, stub, ring, hand, bead, menuOpen = false, menuDrag = null, closeTimer = 0, aim = 0, aimAt = 0;
 
   (function buildGauge() {
     face = el('g', {}, gauge);
@@ -121,29 +123,27 @@
     el('circle', { class: 'pin', r: 1.8 }, gauge);
   })();
 
-  (function buildFan() {
+  // The ring is drawn with the first section at the top; turning the whole group brings another one under the hand.
+  (function buildRing() {
     const defs = el('defs', {}, fan);
     const g = el('g', { transform: `translate(${PIVOT} ${PIVOT})` }, fan);
     hand = el('line', { class: 'needle', x1: 0, y1: 0, x2: 0, y2: -STUB }, g);
-    fanScale = el('g', {}, g);
+    ring = el('g', {}, g);
     const steps = (count - 1) * 5;
-    // No plate behind the scale. Each line only carries a thin edge in the colour of the page,
+    // No plate behind the ring. Each line only carries a thin edge in the colour of the page,
     // invisible on the bare page, so it still reads where it crosses a photo or a line of text.
-    el('path', { class: 'edge', d: arc(R, A0, A1) }, fanScale);
-    for (let i = 0; i < count; i++) {
-      el('line', { class: 'edge', x1: 0, y1: -R, x2: 0, y2: -(R - 13), transform: `rotate(${(A0 + ((A1 - A0) * i) / (count - 1)).toFixed(2)})` }, fanScale);
-    }
-    el('path', { class: 'hair', d: arc(R, A0, A1) }, fanScale);
+    el('circle', { class: 'edge', r: R }, ring);
+    for (let i = 0; i < count; i++) el('line', { class: 'edge', x1: 0, y1: -R, x2: 0, y2: -(R - 11), transform: `rotate(${i * STEP})` }, ring);
+    el('circle', { class: 'hair', r: R }, ring);
     for (let k = 0; k <= steps; k++) {
       const major = k % 5 === 0;
-      el('line', { class: major ? 'tick' : 'tick minor', x1: 0, y1: -R, x2: 0, y2: major ? -(R - 13) : -(R - 6),
-        transform: `rotate(${(A0 + ((A1 - A0) * k) / steps).toFixed(2)})` }, fanScale);
+      el('line', { class: major ? 'tick' : 'tick minor', x1: 0, y1: -R, x2: 0, y2: major ? -(R - 11) : -(R - 5),
+        transform: `rotate(${((k * STEP) / 5).toFixed(2)})` }, ring);
     }
     sections.forEach((s, i) => {
-      const a = A0 + ((A1 - A0) * i) / (count - 1);
-      el('path', { id: `fan-arc-${i}`, d: arc(R + 9, a - 9, a + 9) }, defs);
-      const text = el('text', { class: 'name' }, fanScale);
-      el('textPath', { href: `#fan-arc-${i}`, startOffset: '50%' }, text).textContent = s.dataset.section.toUpperCase();
+      el('path', { id: `ring-arc-${i}`, d: arc(R + 8, i * STEP - 14, i * STEP + 14) }, defs);
+      const text = el('text', { class: 'name' }, ring);
+      el('textPath', { href: `#ring-arc-${i}`, startOffset: '50%' }, text).textContent = s.dataset.section.toUpperCase();
       menuNames.push(text);
     });
     bead = el('circle', { class: 'bead', r: 0 }, g);
@@ -171,30 +171,39 @@
   function markMenu(name) {
     sections.forEach((s, i) => menuNames[i].classList.toggle('on', s.dataset.section === name));
   }
-  // Pointer -> angle around the gauge's centre -> position in sections.
-  function fanPoint(e) {
+  // Pointer -> angle around the gauge's centre, and distance from it in drawing units.
+  function ringPoint(e) {
     const r = fan.getBoundingClientRect();
-    const u = r.width / 270;
+    const u = r.width / 200;
     const dx = e.clientX - (r.left + PIVOT * u);
     const dy = e.clientY - (r.top + PIVOT * u);
-    const a = (Math.atan2(dx, -dy) * 180) / Math.PI;
-    return { a, d: Math.hypot(dx, dy) / u, p: ((clamp(a, A0, A1) - A0) / (A1 - A0)) * (count - 1) };
+    return { a: (Math.atan2(dx, -dy) * 180) / Math.PI, d: Math.hypot(dx, dy) / u };
   }
   menuButton.addEventListener('click', () => setMenu(!menuOpen));
   fan.addEventListener('pointerdown', (e) => {
     if (e.button || !menuOpen) return;
     clearTimeout(closeTimer);
     try { fan.setPointerCapture(e.pointerId); } catch (_) {}
-    menuDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, pos };
+    menuDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, pos, a: ringPoint(e).a, t: performance.now(), v: 0 };
   });
   fan.addEventListener('pointermove', (e) => {
     if (!menuDrag || e.pointerId !== menuDrag.id) return;
     if (!menuDrag.moved) {
       if (Math.hypot(e.clientX - menuDrag.x, e.clientY - menuDrag.y) < 6) return;
       menuDrag.moved = true;
-      root.style.scrollBehavior = 'auto';              // the page follows the needle directly while you turn it
+      menuDrag.pos = pos;
+      root.style.scrollBehavior = 'auto';              // the page follows the ring directly while you turn it
     }
-    menuDrag.pos = fanPoint(e).p;                      // past either end of the scale it stays at that end
+    const q = ringPoint(e);
+    if (q.d < 22) return;                              // too close to the centre to tell which way it turns
+    // The ring turns with your finger: clockwise brings earlier sections under the hand.
+    const turned = ((q.a - menuDrag.a + 540) % 360) - 180;
+    const now = performance.now();
+    const before = menuDrag.pos;
+    menuDrag.pos = clamp(before - turned / STEP, 0, count - 1);
+    menuDrag.v = menuDrag.v * 0.6 + ((menuDrag.pos - before) / Math.max(0.008, (now - menuDrag.t) / 1000)) * 0.4;
+    menuDrag.a = q.a;
+    menuDrag.t = now;
     scrollTo(0, yFromPos(menuDrag.pos));
   });
   const menuRelease = (e) => {
@@ -203,10 +212,16 @@
     menuDrag = null;
     root.style.scrollBehavior = '';
     if (e.type === 'pointercancel') return;
-    if (g.moved) { goSection(Math.round(g.pos)); return; }          // let go: settle on the nearest section
-    const q = fanPoint(e);
-    if (q.d < R - 62 || q.d > R + 44 || q.a < A0 - 9 || q.a > A1 + 9) { setMenu(false); return; }   // a tap off the scale closes it
-    goSection(Math.round(q.p));
+    if (g.moved) {
+      // Let go: the ring carries on a little if you flicked it, then settles on the nearest section.
+      const carry = performance.now() - g.t < 90 ? clamp(g.v * 0.14, -1.4, 1.4) : 0;
+      goSection(Math.round(g.pos + carry));
+      return;
+    }
+    const q = ringPoint(e);
+    const i = Math.round(pos + (q.a - HOLD) / STEP);   // the section whose name is under the tap
+    if (q.d < R - 30 || q.d > R + 32 || i < 0 || i > count - 1) { setMenu(false); return; }   // a tap off the ring closes it
+    goSection(i);
     closeTimer = setTimeout(() => setMenu(false), 800);
   };
   fan.addEventListener('pointerup', menuRelease);
@@ -519,21 +534,22 @@
     grow.target = menuOpen ? 1 : 0;
     grow.step(dt);
     const g = grow.x, open = clamp(g, 0, 1), at = needle.x / (count - 1);
-    // Closed, the needle reads the small gauge; open, the same needle reaches out to the big scale.
-    const fanAngle = (-SWEEP + 2 * SWEEP * at) * (1 - open) + (A0 + (A1 - A0) * at) * open;
-    const fanReach = STUB + (R - 19 - STUB) * Math.max(0, g);
-    const turn = `rotate(${fanAngle.toFixed(2)})`;
+    // Closed, the needle reads the small gauge. Open, it swings to its fixed place and reaches out
+    // to the ring, and from then on it is the ring that turns.
+    const handAngle = (-SWEEP + 2 * SWEEP * at) * (1 - open) + HOLD * open;
+    const handReach = STUB + (R - 15 - STUB) * Math.max(0, g);
+    const turn = `rotate(${handAngle.toFixed(2)})`;
     stub.setAttribute('transform', turn);
     face.style.opacity = (1 - clamp(g * 2.5, 0, 1)).toFixed(3);
     fan.style.visibility = g > 0.004 ? 'visible' : 'hidden';
     hand.setAttribute('transform', turn);
-    hand.setAttribute('y2', (-fanReach).toFixed(2));
-    bead.setAttribute('transform', `${turn} translate(0 ${(-fanReach).toFixed(2)})`);
-    bead.setAttribute('r', (4 * open).toFixed(2));
-    fanScale.setAttribute('transform', `rotate(${(-26 * (1 - g)).toFixed(2)}) scale(${Math.max(0.05, 0.08 + 0.92 * g).toFixed(4)})`);
-    fanScale.style.opacity = clamp(g * 1.6, 0, 1).toFixed(3);
-    // Over the orange field the scale takes the field's own ink and white marks.
-    const onField = field.getBoundingClientRect().bottom > innerHeight - 140;
+    hand.setAttribute('y2', (-handReach).toFixed(2));
+    bead.setAttribute('transform', `${turn} translate(0 ${(-handReach).toFixed(2)})`);
+    bead.setAttribute('r', (3.5 * open).toFixed(2));
+    ring.setAttribute('transform', `rotate(${(HOLD - STEP * needle.x - 30 * (1 - g)).toFixed(2)}) scale(${Math.max(0.05, 0.13 + 0.87 * g).toFixed(4)})`);
+    ring.style.opacity = clamp(g * 1.6, 0, 1).toFixed(3);
+    // Over the orange field the ring takes the field's own ink and white marks.
+    const onField = field.getBoundingClientRect().bottom > innerHeight - 100;
     if (onField !== wasOnField) { wasOnField = onField; dock.classList.toggle('on-field', onField); }
     if (name !== current) { current = name; gaugeLabel.textContent = name; markMenu(name); }
 
