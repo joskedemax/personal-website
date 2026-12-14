@@ -270,22 +270,18 @@ a.card:hover h3 { color: var(--signal); }
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
   margin: 0 var(--gutter); padding: 26px 0 120px; border-top: 1px solid var(--line);
 }
-/* The gauge in the corner is the menu button. Tapped, the little gauge itself grows into a
-   large dial with the section names around its rim; there is no plate behind it, only a soft
-   haze in the colour of the page so the lines stay readable. */
+/* The gauge in the corner is the menu button. Tapped, the button and its label stay where they
+   are and a quarter scale with the section names fans out around it, drawn straight onto the
+   page with nothing behind it. The scale sits under the button, so the needle comes out from
+   beneath the label instead of crossing it. */
 .dock {
-  --dial: 260px;
-  --dial-ink: var(--ink); --dial-soft: var(--muted); --dial-mark: var(--signal); --dial-haze: var(--panel);
+  --dial-ink: var(--ink); --dial-soft: var(--muted); --dial-mark: var(--signal); --dial-hand: var(--signal); --dial-edge: var(--panel);
   position: fixed; right: 14px; bottom: 14px; z-index: 30; pointer-events: none;
 }
-.dock.open.on-field { --dial-ink: var(--field-ink); --dial-soft: color-mix(in srgb, var(--field-ink) 62%, transparent); --dial-mark: var(--field-mark); --dial-haze: var(--field); }
-.dock::before {
-  content: ""; position: absolute; right: -34px; bottom: -34px; width: calc(var(--dial) + 68px); aspect-ratio: 1; border-radius: 50%;
-  background: radial-gradient(closest-side, var(--dial-haze) 0 72%, color-mix(in srgb, var(--dial-haze) 0%, transparent));
-  opacity: 0; transform: scale(0.2); transform-origin: calc(100% - 56px) calc(100% - 56px);
-  transition: opacity 0.2s ease, transform 0.3s ease;
+.dock.on-field {
+  --dial-ink: var(--field-ink); --dial-soft: color-mix(in srgb, var(--field-ink) 62%, transparent);
+  --dial-mark: var(--field-mark); --dial-hand: var(--field-ink); --dial-edge: var(--field);
 }
-.dock.open::before { opacity: 1; transform: none; transition: opacity 0.3s ease 0.08s, transform 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
 .gauge {
   position: relative; display: flex; align-items: center; gap: 10px; margin: 0; pointer-events: auto;
   padding: 6px 6px 6px 14px; border-radius: 999px;
@@ -294,44 +290,36 @@ a.card:hover h3 { color: var(--signal); }
   border: 1px solid var(--line);
   font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted);
   cursor: pointer; -webkit-tap-highlight-color: transparent;
-  transition: border-color 0.2s, color 0.2s, opacity 0.25s ease 0.12s, transform 0.12s ease;
+  transition: border-color 0.2s, color 0.2s, transform 0.12s ease;
 }
-.gauge .slot { width: 44px; height: 44px; }
 .gauge:hover { border-color: var(--ink); color: var(--ink); }
+.dock.open .gauge { color: var(--ink); }
 .gauge:active { transform: scale(0.96); }
 .gauge:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
-.dock.open .gauge { opacity: 0; pointer-events: none; transition: opacity 0.14s ease; }
-#menu-dial {
-  position: absolute; right: 7px; bottom: 7px; width: 44px; height: 44px; display: block; overflow: visible;
+#gauge { width: 44px; height: 44px; color: var(--ink); display: block; }
+#gauge .hair { stroke: currentColor; stroke-width: 1; fill: none; }
+#gauge .tick { stroke: currentColor; stroke-width: 1; opacity: 0.6; }
+#gauge .needle { stroke: var(--signal); stroke-width: 1.5; stroke-linecap: round; }
+#gauge .pin { fill: currentColor; }
+#fan {
+  position: absolute; right: 0; bottom: 0; width: 270px; height: 270px; display: block; overflow: visible; visibility: hidden;
   font-family: var(--mono); color: var(--dial-ink); pointer-events: none;
   touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
-  transition: right 0.3s ease, bottom 0.3s ease, width 0.3s ease, height 0.3s ease, color 0.3s;
 }
-.dock.open #menu-dial {
-  right: 0; bottom: 0; width: var(--dial); height: var(--dial); pointer-events: auto; cursor: grab;
-  transition: right 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.1), bottom 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.1),
-              width 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.1), height 0.42s cubic-bezier(0.2, 0.9, 0.3, 1.1), color 0.3s;
+.dock.open #fan { pointer-events: auto; cursor: grab; }
+.dock.open #fan:active { cursor: grabbing; }
+/* Lines keep the same hairline weight while the scale grows. */
+#fan line, #fan .hair { vector-effect: non-scaling-stroke; stroke: currentColor; stroke-width: 1; fill: none; transition: stroke 0.3s; }
+#fan .edge { stroke: var(--dial-edge); stroke-width: 3.5; stroke-linecap: round; fill: none; }
+#fan .tick { opacity: 0.6; }
+#fan .minor { opacity: 0.3; }
+#fan .needle { stroke: var(--dial-hand); stroke-width: 1.5; stroke-linecap: round; }
+#fan .bead { fill: var(--dial-mark); transition: fill 0.3s; }
+#fan .name {
+  font-size: 9.5px; letter-spacing: 0.12em; text-anchor: middle; fill: var(--dial-soft);
+  stroke: var(--dial-edge); stroke-width: 2.5px; stroke-linejoin: round; paint-order: stroke; transition: fill 0.25s, stroke 0.3s;
 }
-.dock.open #menu-dial:active { cursor: grabbing; }
-#menu-dial:focus { outline: none; }
-#menu-dial:focus-visible { outline: 1px dashed var(--dial-mark); outline-offset: 4px; border-radius: 50%; }
-/* Lines keep the same hairline weight whether the dial is small or large. */
-#menu-dial line, #menu-dial .hair { vector-effect: non-scaling-stroke; stroke: currentColor; fill: none; }
-#menu-dial .hair { stroke-width: 1; }
-#menu-dial .tick { stroke-width: 1; opacity: 0.6; }
-#menu-dial .needle { stroke: var(--dial-mark); stroke-width: 2; stroke-linecap: round; transition: stroke 0.3s; }
-#menu-dial .bead { stroke: var(--dial-mark); stroke-width: 9; stroke-linecap: round; transition: stroke 0.3s, opacity 0.2s; }
-#menu-dial .pin { stroke-width: 5; stroke-linecap: round; }
-#menu-dial text { text-anchor: middle; }
-#menu-dial .name { font-size: 10px; letter-spacing: 0.12em; fill: var(--dial-soft); transition: fill 0.25s; }
-#menu-dial .name.on { fill: var(--dial-mark); }
-#menu-dial .read { font-family: var(--display); font-size: 22px; letter-spacing: -0.03em; fill: currentColor; }
-#menu-dial .tip { font-size: 7.5px; letter-spacing: 0.14em; fill: var(--dial-soft); }
-/* Only the arc, the six marks and the needle show while it is the small gauge. */
-#menu-dial .minor, #menu-dial .bead, #menu-dial text { opacity: 0; transition: opacity 0.12s ease; }
-.dock.open #menu-dial .minor { opacity: 0.3; transition: opacity 0.3s ease 0.2s; }
-.dock.open #menu-dial .bead, .dock.open #menu-dial text { opacity: 1; transition: opacity 0.3s ease 0.2s, fill 0.25s, stroke 0.3s; }
-.dock.open #menu-dial .tip { opacity: 0.8; }
+#fan .name.on { fill: var(--dial-mark); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* ---------- wider screens ---------- */
@@ -353,6 +341,6 @@ a.card:hover h3 { color: var(--signal); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   #hobby { transition: none; }
-  .dock::before, .dock.open::before, .gauge, #menu-dial, .dock.open #menu-dial, #menu-dial * { transition: none !important; }
+  .gauge, #fan * { transition: none !important; }
 }
 @media print { .dock, .grain { display: none; } }

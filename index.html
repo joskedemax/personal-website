@@ -169,11 +169,11 @@
 </footer>
 
 <div class="dock" id="dock">
-  <button class="gauge" id="menu-button" type="button" aria-expanded="false" aria-controls="menu-dial">
-    <span class="sr">Menu. You are at: </span><span id="gauge-label">Intro</span><span class="slot"></span>
+  <svg id="fan" viewBox="0 0 270 270" aria-hidden="true"></svg>
+  <button class="gauge" id="menu-button" type="button" aria-expanded="false">
+    <span class="sr">Section dial. You are at: </span><span id="gauge-label">Intro</span>
+    <svg id="gauge" viewBox="-22 -22 44 44" aria-hidden="true"></svg>
   </button>
-  <svg id="menu-dial" viewBox="-136 -136 272 272" role="slider" tabindex="-1" aria-hidden="true" aria-label="Jump to a section"
-       aria-valuemin="1" aria-valuemax="6" aria-valuenow="1" aria-valuetext="Intro"></svg>
 </div>
 
 <script src="main.js"></script>
