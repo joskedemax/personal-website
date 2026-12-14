@@ -231,7 +231,6 @@ a.card:hover h3 { color: var(--signal); }
 #knob .num.on { fill: var(--signal); }
 #knob .dot { fill: var(--muted); }
 #knob .dot.on { fill: var(--signal); }
-.hint { font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted); }
 
 .readout { display: grid; gap: 26px; min-width: 0; }
 .readout h2 { min-height: 3.2em; }
