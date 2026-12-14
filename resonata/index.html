@@ -208,6 +208,19 @@ section { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .leds b { font: 600 14px var(--display); letter-spacing: .08em; text-transform: uppercase; margin-right: 6px; }
 pre { margin: 0; background: var(--surface-2); border: 1px solid var(--line); border-radius: 4px; padding: 10px 12px; overflow-x: auto; font-family: var(--mono); font-size: 13px; }
 ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; }
+.card a, .get a { color: inherit; text-decoration: underline; text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+.card a:hover { color: var(--accent); }
+.get { display: flex; flex-wrap: wrap; gap: 8px; }
+.get a {
+  display: inline-flex; align-items: baseline; gap: 8px; min-height: 44px; padding: 10px 14px;
+  border: 1px solid var(--line); border-radius: 4px; background: var(--surface-2);
+  font: 500 13px var(--mono); text-decoration: none;
+}
+.get a.main { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.get a span { opacity: .7; font-weight: 400; }
+.get a:hover { border-color: var(--accent); color: inherit; }
+.get a.main:hover { color: var(--accent-ink); filter: brightness(1.08); }
+.get a:focus-visible, .card a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 </style>
 </head>
 <body>
@@ -458,10 +471,14 @@ ol { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 
               <li>Case off, module unscrewed, Eurorack power cable removed from the module.</li>
               <li>Micro-USB into the port on the back of the module, on the yellow Daisy Seed board.</li>
               <li>Hold BOOT, tap RESET, release BOOT.</li>
-              <li>Run the command, or upload the file at flash.daisy.audio in Chrome or Edge. Do not flash a bootloader there.</li>
+              <li>Upload the firmware file at <a href="https://flash.daisy.audio/" rel="noopener">flash.daisy.audio</a> in Chrome or Edge. Do not flash a bootloader there.</li>
             </ol>
-            <pre>make program-dfu</pre>
-            <p class="small">Hardware test first: <code>make clean &amp;&amp; make HWTEST=1</code>, then flash. The stock Desmodus firmware comes back any time from the Noise Engineering customer portal.</p>
+            <div class="get">
+              <a class="main" href="resonata.bin" download>resonata.bin <span>123 KB</span></a>
+              <a href="resonata-hwtest.bin" download>resonata-hwtest.bin <span>74 KB</span></a>
+            </div>
+            <p class="small">The hardware test file lights an LED for each knob and switch, to check which control is which. The stock Desmodus firmware comes back any time from the Noise Engineering customer portal.</p>
+            <p class="small">To build it yourself, the source is <a href="https://github.com/joskedemax/resonata" rel="noopener">on GitHub</a>: <code>make program-dfu</code> builds and flashes in one go. Free to use and share, at your own risk and with no warranty. It includes code by Émilie Gillet, Electrosmith and STMicroelectronics: <a href="LICENSES.txt">licence notices</a>.</p>
           </div>
         </div>
       </section>
