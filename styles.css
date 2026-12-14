@@ -287,7 +287,7 @@ a.card:hover h3 { color: var(--signal); }
   position: relative; isolation: isolate; display: flex; align-items: center; gap: 10px; margin: 0; pointer-events: auto;
   padding: 7px 7px 7px 15px; border: 0; border-radius: 999px; background: none;
   font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted);
-  cursor: pointer; -webkit-tap-highlight-color: transparent;
+  cursor: pointer; touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
   transition: color 0.2s, text-shadow 0.2s, transform 0.12s ease;
 }
 /* The frosted plate of the button. It fades as the outline leaves to become the ring. */
@@ -317,7 +317,7 @@ a.card:hover h3 { color: var(--signal); }
 #fan {
   position: absolute; right: 0; bottom: 0; width: 200px; height: 200px; display: block; overflow: visible; visibility: hidden;
   font-family: var(--mono); color: var(--dial-ink); pointer-events: none;
-  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
+  touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
 }
 .dock.open #fan { pointer-events: auto; cursor: grab; }
 .dock.open #fan:active { cursor: grabbing; }

@@ -94,7 +94,8 @@
   // The gauge in the corner is the menu button. Opened, the button itself becomes the menu: its
   // outline grows into a ring with the section names on it, most of it off the screen, and only
   // the label and the hand are left in the corner. The orange hand does not move: you turn the
-  // ring until the section you want sits under it, and the page follows.
+  // ring until the section you want sits under it. The page stays still while you turn, so nothing
+  // races past behind the ring; it travels there once, when you let go.
   const SWEEP = 100;                       // the small gauge runs from -100 to +100 degrees
   const HOLD = -45;                        // where the fixed hand points while the ring is out
   const STEP = 30;                         // degrees of ring between two sections
@@ -112,7 +113,9 @@
   const tops = sections.map(() => 0);      // where each section starts on the page, refreshed every frame
   const menuNames = [];
   let pos = 0;                             // where the page is, counted in sections: 2.5 is halfway from the third to the fourth
-  let face, stub, ring, hand, bead, shell, shellEdge, chrome = -1, menuOpen = false, menuDrag = null, closeTimer = 0, aim = 0, aimAt = 0;
+  let face, stub, ring, hand, bead, shell, shellEdge, chrome = -1, drawn = '', menuOpen = false, menuDrag = null, closeTimer = 0;
+  let settle = null;                       // the section the menu just sent the page to, held until the page gets there
+  let swallow = false;                     // a tap that only closed the menu must not also press what is under it
 
   (function buildGauge() {
     face = el('g', {}, gauge);
@@ -157,11 +160,11 @@
     if (i >= count - 1) return count - 1;
     return i + clamp((y - tops[i]) / Math.max(1, tops[i + 1] - tops[i]), 0, 1);
   }
-  function yFromPos(p) {
-    const i = Math.min(count - 2, Math.floor(p));
-    return tops[i] + (tops[i + 1] - tops[i]) * (p - i);
+  function goSection(i) {
+    i = clamp(i, 0, count - 1);
+    settle = { to: i, until: performance.now() + 2600 };
+    scrollTo(0, tops[i]);
   }
-  const goSection = (i) => scrollTo(0, tops[clamp(i, 0, count - 1)]);
 
   function setMenu(open, refocus) {
     clearTimeout(closeTimer);
@@ -186,15 +189,15 @@
     if (e.button || !menuOpen) return;
     clearTimeout(closeTimer);
     try { fan.setPointerCapture(e.pointerId); } catch (_) {}
-    menuDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, pos, a: ringPoint(e).a, t: performance.now(), v: 0 };
+    menuDrag = { id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, pos: needle.x, a: ringPoint(e).a, t: performance.now(), v: 0 };
   });
   fan.addEventListener('pointermove', (e) => {
     if (!menuDrag || e.pointerId !== menuDrag.id) return;
     if (!menuDrag.moved) {
       if (Math.hypot(e.clientX - menuDrag.x, e.clientY - menuDrag.y) < 6) return;
       menuDrag.moved = true;
-      menuDrag.pos = pos;
-      root.style.scrollBehavior = 'auto';              // the page follows the ring directly while you turn it
+      menuDrag.pos = clamp(needle.x, 0, count - 1);    // pick the ring up exactly where it is
+      settle = null;
     }
     const q = ringPoint(e);
     if (q.d < 22) return;                              // too close to the centre to tell which way it turns
@@ -206,31 +209,50 @@
     menuDrag.v = menuDrag.v * 0.6 + ((menuDrag.pos - before) / Math.max(0.008, (now - menuDrag.t) / 1000)) * 0.4;
     menuDrag.a = q.a;
     menuDrag.t = now;
-    scrollTo(0, yFromPos(menuDrag.pos));
   });
   const menuRelease = (e) => {
     if (!menuDrag || e.pointerId !== menuDrag.id) return;
     const g = menuDrag;
     menuDrag = null;
-    root.style.scrollBehavior = '';
-    if (e.type === 'pointercancel') return;
     if (g.moved) {
-      // Let go: the ring carries on a little if you flicked it, then settles on the nearest section.
-      const carry = performance.now() - g.t < 90 ? clamp(g.v * 0.14, -1.4, 1.4) : 0;
+      // Let go: the ring carries on a little if you flicked it, settles on the nearest section,
+      // and only then does the page go there.
+      const carry = e.type === 'pointerup' && performance.now() - g.t < 90 ? clamp(g.v * 0.14, -1.4, 1.4) : 0;
       goSection(Math.round(g.pos + carry));
       return;
     }
+    if (e.type === 'pointercancel') return;
     const q = ringPoint(e);
-    const i = Math.round(pos + (q.a - HOLD) / STEP);   // the section whose name is under the tap
+    const i = Math.round(needle.x + (q.a - HOLD) / STEP);   // the section whose name is under the tap
     if (q.d < R - 30 || q.d > R + 32 || i < 0 || i > count - 1) { setMenu(false); return; }   // a tap off the ring closes it
     goSection(i);
     closeTimer = setTimeout(() => setMenu(false), 800);
   };
   fan.addEventListener('pointerup', menuRelease);
   fan.addEventListener('pointercancel', menuRelease);
+  // A finger on the ring belongs to the ring alone: the browser must not scroll, zoom or select
+  // the page under it, whatever it makes of touch-action.
+  for (const type of ['touchstart', 'touchmove']) {
+    fan.addEventListener(type, (e) => { if (menuOpen && e.cancelable) e.preventDefault(); }, { passive: false });
+  }
+  // A tap beside the open menu closes it and does nothing else: the link or button under that
+  // tap is not pressed as well. Starting to scroll there still scrolls.
   document.addEventListener('pointerdown', (e) => {
-    if (menuOpen && !e.target.closest('.dock')) setMenu(false);
-  });
+    swallow = false;
+    if (!e.target.closest('.dock')) {
+      settle = null;
+      if (menuOpen) { setMenu(false); swallow = true; }
+    }
+  }, true);
+  for (const type of ['pointerup', 'pointercancel']) {
+    document.addEventListener(type, () => { if (swallow) setTimeout(() => { swallow = false; }, 400); }, true);
+  }
+  document.addEventListener('click', (e) => {
+    if (!swallow) return;
+    swallow = false;
+    if (!e.target.closest('.dock')) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  addEventListener('wheel', () => { settle = null; }, { passive: true });
   // While it is open the arrow keys step from section to section, wherever the focus is.
   document.addEventListener('keydown', (e) => {
     if (!menuOpen || e.altKey || e.ctrlKey || e.metaKey) return;
@@ -238,11 +260,8 @@
     const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
     if (!step && e.key !== 'Home' && e.key !== 'End') return;
     e.preventDefault();
-    const now = performance.now();
-    const from = now - aimAt < 900 ? aim : Math.round(pos);
-    aim = e.key === 'Home' ? 0 : e.key === 'End' ? count - 1 : clamp(from + step, 0, count - 1);
-    aimAt = now;
-    goSection(aim);
+    const from = settle ? settle.to : Math.round(pos);
+    goSection(e.key === 'Home' ? 0 : e.key === 'End' ? count - 1 : from + step);
   });
   markMenu(sections[0].dataset.section);
 
@@ -531,40 +550,48 @@
       if (top < innerHeight * 0.45) name = s.dataset.section;
     });
     pos = posFromY(y);
-    if (menuDrag && menuDrag.moved) { needle.x = needle.target = menuDrag.pos; needle.v = 0; }   // under your finger
+    // The ring shows where the page is, except while you hold it or while the page is still on
+    // its way to the section you chose: then it shows your choice, and so does the label.
+    if (settle && (Math.abs(pos - settle.to) < 0.02 || now > settle.until)) settle = null;
+    if (menuDrag && menuDrag.moved) { needle.x = needle.target = menuDrag.pos; needle.v = 0; name = sections[Math.round(menuDrag.pos)].dataset.section; }
+    else if (settle) { needle.target = settle.to; needle.step(dt); name = sections[settle.to].dataset.section; }
     else { needle.target = pos; needle.step(dt); }
     grow.target = menuOpen ? 1 : 0;
     grow.step(dt);
-    const g = grow.x, open = clamp(g, 0, 1), at = needle.x / (count - 1);
-    // Closed, the needle reads the small gauge. Open, it swings to its fixed place and reaches out
-    // to the ring, and from then on it is the ring that turns.
-    const handAngle = (-SWEEP + 2 * SWEEP * at) * (1 - open) + HOLD * open;
-    const handReach = STUB + (R - 15 - STUB) * Math.max(0, g);
-    const turn = `rotate(${handAngle.toFixed(2)})`;
-    stub.setAttribute('transform', turn);
-    face.style.opacity = (1 - clamp(g * 2.5, 0, 1)).toFixed(3);
-    fan.style.visibility = g > 0.004 ? 'visible' : 'hidden';
-    hand.setAttribute('transform', turn);
-    hand.setAttribute('y2', (-handReach).toFixed(2));
-    bead.setAttribute('transform', `${turn} translate(0 ${(-handReach).toFixed(2)})`);
-    bead.setAttribute('r', (3.5 * open).toFixed(2));
-    // The button's outline grows from the pill into the ring, and the marks and names ride out on it.
-    const out = Math.max(0, g);
-    const half = HUB + (R - HUB) * out;
-    const reachLeft = menuButton.offsetWidth - HUB;
-    const left = reachLeft + (R - reachLeft) * out;
-    for (const node of [shellEdge, shell]) {
-      node.setAttribute('x', (-left).toFixed(2));
-      node.setAttribute('y', (-half).toFixed(2));
-      node.setAttribute('width', (left + half).toFixed(2));
-      node.setAttribute('height', (2 * half).toFixed(2));
-      node.setAttribute('rx', half.toFixed(2));
-      node.style.opacity = clamp(g * 8, 0, 1).toFixed(3);
+    const g = grow.x, wide = menuButton.offsetWidth;
+    const state = `${g.toFixed(4)} ${needle.x.toFixed(4)} ${wide}`;
+    if (state !== drawn) {                 // nothing is touched on the frames where nothing moved
+      drawn = state;
+      const open = clamp(g, 0, 1), at = needle.x / (count - 1);
+      // Closed, the needle reads the small gauge. Open, it swings to its fixed place and reaches out
+      // to the ring, and from then on it is the ring that turns.
+      const handAngle = (-SWEEP + 2 * SWEEP * at) * (1 - open) + HOLD * open;
+      const handReach = STUB + (R - 15 - STUB) * Math.max(0, g);
+      const turn = `rotate(${handAngle.toFixed(2)})`;
+      stub.setAttribute('transform', turn);
+      face.style.opacity = (1 - clamp(g * 2.5, 0, 1)).toFixed(3);
+      fan.style.visibility = g > 0.004 ? 'visible' : 'hidden';
+      hand.setAttribute('transform', turn);
+      hand.setAttribute('y2', (-handReach).toFixed(2));
+      bead.setAttribute('transform', `${turn} translate(0 ${(-handReach).toFixed(2)})`);
+      bead.setAttribute('r', (3.5 * open).toFixed(2));
+      // The button's outline grows from the pill into the ring, and the marks and names ride out on it.
+      const out = Math.max(0, g);
+      const half = HUB + (R - HUB) * out;
+      const left = wide - HUB + (R - (wide - HUB)) * out;
+      for (const node of [shellEdge, shell]) {
+        node.setAttribute('x', (-left).toFixed(2));
+        node.setAttribute('y', (-half).toFixed(2));
+        node.setAttribute('width', (left + half).toFixed(2));
+        node.setAttribute('height', (2 * half).toFixed(2));
+        node.setAttribute('rx', half.toFixed(2));
+        node.style.opacity = clamp(g * 8, 0, 1).toFixed(3);
+      }
+      const plate = (1 - clamp(g * 8, 0, 1)).toFixed(3);   // the button's own frosted plate lets go as the outline takes over
+      if (plate !== chrome) { chrome = plate; dock.style.setProperty('--chrome', plate); }
+      ring.setAttribute('transform', `rotate(${(HOLD - STEP * needle.x - 30 * (1 - g)).toFixed(2)}) scale(${(half / R).toFixed(4)})`);
+      ring.style.opacity = clamp(g * 1.6, 0, 1).toFixed(3);
     }
-    const plate = (1 - clamp(g * 8, 0, 1)).toFixed(3);   // the button's own frosted plate lets go as the outline takes over
-    if (plate !== chrome) { chrome = plate; dock.style.setProperty('--chrome', plate); }
-    ring.setAttribute('transform', `rotate(${(HOLD - STEP * needle.x - 30 * (1 - g)).toFixed(2)}) scale(${(half / R).toFixed(4)})`);
-    ring.style.opacity = clamp(g * 1.6, 0, 1).toFixed(3);
     // Over the orange field the ring takes the field's own ink and white marks.
     const onField = field.getBoundingClientRect().bottom > innerHeight - 100;
     if (onField !== wasOnField) { wasOnField = onField; dock.classList.toggle('on-field', onField); }
