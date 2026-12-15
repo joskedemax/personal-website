@@ -4,15 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jos Van Genechten</title>
-<meta name="claude:search" content="Personal website of Joris Van Genechten, known as Jos. A minimalist one-page site styled like a clean analog instrument panel, with dials that turn as you scroll and a rotary knob that selects hobbies. Sections cover work in product management, family, life outside of work and music.">
+<meta name="claude:search" content="Personal website of Joris Van Genechten, known as Jos. A minimalist one-page site styled like a clean analog instrument panel, with dials that turn as you scroll, a rotary knob that selects hobbies and a small sun on a string that makes the page step back into a sunset sky as its menu. Sections cover work in product management, family, life outside of work and music.">
 <meta name="description" content="Joris Van Genechten, but everyone calls me Jos. Product management, long-term thinking, family, mountains and music.">
 <link rel="preload" href="assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="assets/img/icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <div class="grain" aria-hidden="true"></div>
 
-<div class="field">
+<div class="sky" id="sky" aria-hidden="true"></div>
+
+<div id="world">
+<div class="sheet field" data-section="Intro">
   <header class="top">
     <a class="mark" href="#intro">Jos</a>
     <nav aria-label="Sections">
@@ -23,7 +27,7 @@
       <a href="#music">Music</a>
     </nav>
   </header>
-  <section class="hero" id="intro" data-section="Intro">
+  <section class="hero" id="intro">
     <div class="dial" aria-hidden="true"><svg id="dial" viewBox="-322 -322 644 644"></svg></div>
     <div class="hero-text">
       <p class="label">Joris Van Genechten</p>
@@ -36,7 +40,7 @@
 </div>
 
 <main>
-  <section class="row" id="work" data-section="Work">
+  <section class="sheet row" id="work" data-section="Work">
     <p class="label">Work</p>
     <div class="body">
       <h2>Product management, long-term thinking and everything that is complex.</h2>
@@ -94,7 +98,7 @@
     </div>
   </section>
 
-  <section class="row" id="family" data-section="Family">
+  <section class="sheet row" id="family" data-section="Family">
     <p class="label">Family</p>
     <div class="body">
       <h2>A wife and two kids, who are obviously adorable.</h2>
@@ -110,7 +114,7 @@
     </div>
   </section>
 
-  <section class="row" id="outside" data-section="Outside">
+  <section class="sheet row" id="outside" data-section="Outside">
     <p class="label">Outside of work</p>
     <div class="body selector">
       <div class="knob-wrap">
@@ -131,7 +135,7 @@
     </div>
   </section>
 
-  <section class="row" id="projects" data-section="Projects">
+  <section class="sheet row" id="projects" data-section="Projects">
     <p class="label">Projects</p>
     <div class="body">
       <h2>Side projects and fun stuff.</h2>
@@ -156,7 +160,8 @@
     </div>
   </section>
 
-  <section class="row" id="music" data-section="Music">
+  <div class="sheet last" data-section="Music">
+  <section class="row" id="music">
     <p class="label">Music</p>
     <div class="body">
       <h2>I make music as joskedemax.</h2>
@@ -170,19 +175,19 @@
       </div>
     </div>
   </section>
+  <footer class="foot">
+    <p class="label">Joris Van Genechten</p>
+    <p class="label links"><a href="https://www.linkedin.com/in/joris-van-genechten-436b4251/" rel="noopener">LinkedIn</a> <a href="https://soundcloud.com/joskedemax" rel="noopener">SoundCloud</a></p>
+  </footer>
+  </div>
 </main>
+</div>
 
-<footer class="foot">
-  <p class="label">Joris Van Genechten</p>
-  <p class="label links"><a href="https://www.linkedin.com/in/joris-van-genechten-436b4251/" rel="noopener">LinkedIn</a> <a href="https://soundcloud.com/joskedemax" rel="noopener">SoundCloud</a></p>
-</footer>
-
-<div class="dock" id="dock">
-  <svg id="fan" viewBox="0 0 200 200" aria-hidden="true"></svg>
-  <button class="gauge" id="menu-button" type="button" aria-expanded="false">
-    <span class="sr">Section dial. You are at: </span><span id="gauge-label">Intro</span>
-    <svg id="gauge" viewBox="-22 -22 44 44" aria-hidden="true"></svg>
-  </button>
+<div class="menu" id="menu">
+  <svg class="menu-draw" id="menu-draw" aria-hidden="true"></svg>
+  <div class="menu-view" id="menu-view" tabindex="-1"><div></div></div>
+  <div class="menu-grab" id="menu-grab"></div>
+  <button class="menu-button" id="menu-button" type="button" aria-expanded="false"><span class="sr">Sections. You are at <span id="menu-name">Intro</span></span></button>
 </div>
 
 <script src="main.js"></script>

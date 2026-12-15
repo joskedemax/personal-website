@@ -5,15 +5,17 @@
   --panel: #e4e6e3;
   --raised: #eef0ed;
   --ink: #14171a;
-  --muted: #646b6f;
+  --muted: #555c60;
   --line: rgba(20, 23, 26, 0.2);
-  --signal: #d44d12;      /* a deeper cut of the field colour, for text and pointers */
+  --signal: #d44d12;      /* a deeper cut of the field colour, for large text and pointers */
+  --signal-text: #b03d0a; /* deeper again, so small text stays easy to read */
   --field: #e95c20;      /* Pantone 16-1363 Puffin's Bill: a red-leaning fall orange */
   --field-ink: #15120f;
   --field-mark: #f4f5f2;
   --display: "Bricolage Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
   --gutter: clamp(20px, 5vw, 56px);
+  --clear: max(var(--gutter), 48px);   /* the right margin, kept free for the sun on its line */
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
@@ -24,6 +26,7 @@
     --muted: #8d9498;
     --line: rgba(232, 234, 231, 0.2);
     --signal: #f06f35;
+    --signal-text: #f06f35;
     color-scheme: dark;
   }
 }
@@ -34,6 +37,7 @@
   --muted: #8d9498;
   --line: rgba(232, 234, 231, 0.2);
   --signal: #f06f35;
+  --signal-text: #f06f35;
   color-scheme: dark;
 }
 
@@ -101,6 +105,8 @@ a:hover { color: var(--signal); }
 }
 .mark { font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; text-decoration: none; }
 .top nav { display: flex; gap: clamp(14px, 3vw, 30px); }
+/* On a phone the sun on its line is the menu; a second row of links would only crowd the edge. */
+@media (max-width: 599px) { .top nav { display: none; } }
 .top nav a {
   font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.09em;
   text-transform: uppercase; text-decoration: none; color: var(--muted);
@@ -108,17 +114,21 @@ a:hover { color: var(--signal); }
 .top nav a:hover { color: var(--signal); }
 
 /* ---------- hero ---------- */
-main { padding: 0 var(--gutter); }
-.field { position: relative; overflow: clip; background: var(--field); color: var(--field-ink); }
+/* Every section is a sheet of at least one screen. The menu steps back from these sheets. */
+.sheet { position: relative; z-index: 1; background: var(--panel); min-height: 100vh; min-height: 100lvh; }
+.field, .last { display: flex; flex-direction: column; }
+.last > .row, .field > .hero { flex: 1; }
+.field { overflow: clip; background: var(--field); color: var(--field-ink); }
 .field .label, .field nav a, .field .mark { color: var(--field-ink); }
 .field a:hover { color: var(--field-ink); text-decoration: underline; }
 .field :focus-visible { outline-color: var(--field-ink); }
-.hero { position: relative; padding: 100vw var(--gutter) 44px; }
+.hero { --size: min(100vw, 56vh); position: relative; padding: var(--size) var(--clear) 44px var(--gutter); }
+@supports (height: 1svh) { .hero { --size: min(100vw, 56svh); } }
 .dial {
   position: absolute;
-  top: -4vw;
-  right: -34vw;
-  width: 112vw;
+  top: calc(var(--size) * -0.04);
+  right: calc(var(--size) * -0.34);
+  width: calc(var(--size) * 1.12);
   color: var(--field-ink);
 }
 .dial svg { display: block; width: 100%; height: auto; overflow: visible; }
@@ -150,15 +160,16 @@ h1 {
   letter-spacing: -0.055em;
   text-wrap: balance;
   margin-left: -0.04em;
+  margin-right: calc(var(--gutter) - var(--clear));   /* the big line may use the full width */
 }
 .lede { font-size: clamp(1.1rem, 1.9vw, 1.3rem); line-height: 1.42; max-width: 31ch; }
 
 /* ---------- sections ---------- */
 .row {
   display: grid;
+  align-content: center;
   gap: 20px;
-  padding: 40px 0 72px;
-  border-top: 1px solid var(--line);
+  padding: 56px var(--clear) 72px var(--gutter);
 }
 .body { display: grid; gap: 32px; min-width: 0; }
 h2 {
@@ -169,8 +180,6 @@ h2 {
   text-wrap: balance;
   max-width: 20ch;
 }
-
-main > .row:first-child { border-top: 0; }
 
 /* Work and projects: entries tied along one string that a balloon holds up.
    The string sways with scrolling, the pointer and a light breeze. */
@@ -184,7 +193,7 @@ main > .row:first-child { border-top: 0; }
 .stop::after { content: ""; position: absolute; left: -32px; top: 20px; width: 22px; height: 1px; background: var(--ink); opacity: 0.45; }
 .card { display: grid; gap: 6px; align-content: start; color: var(--ink); text-decoration: none; }
 .card h3 { margin: 0; font-size: clamp(1.6rem, 3vw, 2rem); font-weight: 400; line-height: 1.05; letter-spacing: -0.035em; }
-.card .role { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--signal); }
+.card .role { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--signal-text); }
 .card .desc { font-size: 0.95rem; line-height: 1.4; color: var(--muted); max-width: 46ch; }
 .card .go { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em; text-decoration: underline; text-underline-offset: 0.25em; }
 a.card:hover { color: var(--ink); }
@@ -229,7 +238,7 @@ a.card:hover h3 { color: var(--signal); }
 #knob .knurl { stroke: currentColor; stroke-width: 1; opacity: 0.5; }
 #knob .pointer { stroke: var(--signal); stroke-width: 3.5; stroke-linecap: round; }
 #knob .num { font-family: var(--mono); font-size: 11px; fill: var(--muted); text-anchor: middle; dominant-baseline: central; }
-#knob .num.on { fill: var(--signal); }
+#knob .num.on { fill: var(--signal-text); }
 #knob .dot { fill: var(--muted); }
 #knob .dot.on { fill: var(--signal); }
 
@@ -265,96 +274,75 @@ a.card:hover h3 { color: var(--signal); }
 .btn.ghost:hover { background: none; color: var(--signal); border-color: var(--signal); }
 .player iframe { width: 100%; height: 300px; border: 0; border-radius: 3px; display: block; }
 
-/* ---------- footer + scroll gauge ---------- */
+/* ---------- footer ---------- */
 .foot {
   display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px;
-  margin: 0 var(--gutter); padding: 26px 0 120px; border-top: 1px solid var(--line);
+  margin: 0 var(--clear) 0 var(--gutter); padding: 26px 0 40px; border-top: 1px solid var(--line);
 }
-/* The gauge in the corner is the menu button. Tapped, the button itself becomes the menu: its
-   outline grows into a ring with the section names on it, most of it off the screen, drawn
-   straight onto the page with nothing behind it. Only the label and the hand stay in the corner.
-   The hand stays put and you turn the ring. */
-.dock {
-  --dial-ink: var(--ink); --dial-soft: var(--muted); --dial-mark: var(--signal); --dial-hand: var(--signal); --dial-edge: var(--panel);
-  --chrome: 1;
-  position: fixed; right: 14px; bottom: 14px; z-index: 30; pointer-events: none;
-}
-.dock.on-field {
-  --dial-ink: var(--field-ink); --dial-soft: color-mix(in srgb, var(--field-ink) 62%, transparent);
-  --dial-mark: var(--field-mark); --dial-hand: var(--field-ink); --dial-edge: var(--field);
-}
-.gauge {
-  position: relative; isolation: isolate; display: flex; align-items: center; gap: 10px; margin: 0; pointer-events: auto;
-  padding: 7px 7px 7px 15px; border: 0; border-radius: 999px; background: none;
-  font-family: var(--mono); font-size: 0.6875rem; letter-spacing: 0.09em; text-transform: uppercase; color: var(--muted);
-  cursor: pointer; touch-action: manipulation; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
-  transition: color 0.2s, text-shadow 0.2s, transform 0.12s ease;
-}
-/* The frosted plate of the button. It fades as the outline leaves to become the ring. */
-.gauge::before {
-  content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; opacity: var(--chrome);
-  background: color-mix(in srgb, var(--panel) 82%, transparent);
-  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
-  border: 1px solid var(--line); transition: border-color 0.2s;
-}
-.gauge:hover { color: var(--ink); }
-.gauge:hover::before { border-color: var(--ink); }
-.gauge:active { transform: scale(0.96); }
-.gauge:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
-/* Open, the label stands on the page by itself, with the same thin edge as the names on the ring. */
-.dock.open .gauge {
-  color: var(--dial-ink);
-  text-shadow: 1.2px 0 var(--dial-edge), -1.2px 0 var(--dial-edge), 0 1.2px var(--dial-edge), 0 -1.2px var(--dial-edge),
-               0.9px 0.9px var(--dial-edge), -0.9px 0.9px var(--dial-edge), 0.9px -0.9px var(--dial-edge), -0.9px -0.9px var(--dial-edge);
-}
-#gauge { width: 44px; height: 44px; color: var(--ink); display: block; }
-#gauge .hair { stroke: currentColor; stroke-width: 1; fill: none; }
-#gauge .tick { stroke: currentColor; stroke-width: 1; opacity: 0.6; }
-#gauge .needle { stroke: var(--signal); stroke-width: 1.5; stroke-linecap: round; }
-#gauge .pin { fill: currentColor; }
-.dock.open #gauge { color: var(--dial-ink); }
-.dock.open #gauge .needle { stroke: var(--dial-hand); }
-#fan {
-  position: absolute; right: 0; bottom: 0; width: 200px; height: 200px; display: block; overflow: visible; visibility: hidden;
-  font-family: var(--mono); color: var(--dial-ink); pointer-events: none;
-  touch-action: none; -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; -webkit-tap-highlight-color: transparent;
-}
-.dock.open #fan { pointer-events: auto; cursor: grab; }
-.dock.open #fan:active { cursor: grabbing; }
-/* Lines keep the same hairline weight while the ring grows. */
-#fan line, #fan .hair { vector-effect: non-scaling-stroke; stroke: currentColor; stroke-width: 1; fill: none; transition: stroke 0.3s; }
-#fan .edge { vector-effect: non-scaling-stroke; stroke: var(--dial-edge); stroke-width: 3.5; stroke-linecap: round; fill: none; }
-#fan .tick { opacity: 0.6; }
-#fan .minor { opacity: 0.3; }
-#fan .needle { stroke: var(--dial-hand); stroke-width: 1.5; stroke-linecap: round; }
-#fan .bead { fill: var(--dial-mark); transition: fill 0.3s; }
-#fan .name {
-  font-size: 9px; letter-spacing: 0.12em; text-anchor: middle; fill: var(--dial-soft);
-  stroke: var(--dial-edge); stroke-width: 2.5px; stroke-linejoin: round; paint-order: stroke; transition: fill 0.25s, stroke 0.3s;
-}
-#fan .name.on { fill: var(--dial-mark); }
+/* ---------- menu ----------
+   Shut: a small sun on a short line, in the margin; its place on the line is your place on the
+   page. Held: the line becomes a string across the screen and the page steps back into the sky. */
+.sky { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 0; visibility: hidden; pointer-events: none; }
+.menu { position: fixed; top: 0; left: 0; width: 100%; height: 100vh; height: 100lvh; z-index: 30; pointer-events: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.menu-draw { position: absolute; inset: 0; width: 100%; height: 100%; display: block; color: var(--ink); overflow: visible; }
+.menu-draw.dark { color: var(--field-ink); }
+.menu-draw .line { fill: none; stroke: currentColor; stroke-width: 1.25; }
+.menu-draw .stopdot { fill: currentColor; }
+.menu-draw .place { font-family: var(--display); fill: var(--field-ink); text-anchor: middle; dominant-baseline: central; letter-spacing: -0.035em; }
+/* An empty scroller over the cards: it gives them the phone's own scrolling. */
+.menu-view { position: absolute; top: 0; left: 0; width: 100%; height: 100vh; height: 100dvh; overflow-y: auto; visibility: hidden; scrollbar-width: none; overscroll-behavior: contain; outline: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.menu-view::-webkit-scrollbar { display: none; }
+.menu-grab { position: absolute; top: 0; right: 0; height: 100%; touch-action: none; cursor: grab; visibility: hidden; -webkit-tap-highlight-color: transparent; }
+.menu.open .menu-view, .menu.open .menu-grab { visibility: visible; pointer-events: auto; }
+.menu-button { position: absolute; top: 0; left: 0; margin: 0; padding: 0; border: 0; border-radius: 999px; background: none; pointer-events: auto; cursor: grab; touch-action: none; -webkit-tap-highlight-color: transparent; }
+.menu-button:focus-visible { outline: 2px solid var(--ink); outline-offset: 0; border-radius: 999px; }
+.menu.held .menu-grab, .menu.held .menu-button { cursor: grabbing; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
+/* ---------- in between: an unfolded phone, a tablet ---------- */
+@media (min-width: 600px) {
+  .row { padding: 64px var(--clear) 80px var(--gutter); }
+  .stop { grid-template-columns: 9.5rem minmax(0, 1fr); gap: 24px; align-items: baseline; }
+  .photos { grid-template-columns: 1fr 1fr; gap: 24px; align-items: start; }
+  .photos figure:nth-child(2) { margin-top: 48px; }
+  .project { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: center; }
+  .selector { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 40px; }
+  #knob { width: min(100%, 280px); }
+}
+/* The opening fits one screen: held tall, the dial stands above the name; held wide, beside it. */
+@media (min-width: 600px) and (max-width: 1119px) {
+  .hero { display: flex; align-items: flex-end; padding: 54vw var(--clear) 40px var(--gutter); }
+  .hero-text { max-width: none; }
+  .hero h1 { font-size: 17vw; }
+  .hero .lede { max-width: 46ch; }
+  .dial { width: 64vw; top: -20px; right: -9vw; }
+}
+@media (min-width: 600px) and (max-width: 1119px) and (orientation: landscape) {
+  .hero { align-items: center; padding: 12px var(--clear) 32px var(--gutter); }
+  .hero-text { max-width: 46vw; }
+  .hero h1 { font-size: 10vw; }
+  .hero .lede { max-width: 33ch; }
+  .photos { max-width: 110vh; }
+  .dial { --size: min(58vw, 88vh); width: var(--size); top: 50%; right: calc(var(--size) * -0.16); margin-top: calc(var(--size) * -0.54); }
+}
+
 /* ---------- wider screens ---------- */
-@media (min-width: 860px) {
+@media (min-width: 1120px) {
   .hero { padding: 120px var(--gutter) 130px; min-height: 660px; display: flex; align-items: center; }
   .dial { width: 760px; top: 50%; right: -190px; margin-top: -380px; }
-  .row { grid-template-columns: 200px minmax(0, 1fr); gap: 32px; padding: 56px 0 110px; }
-  .stop { grid-template-columns: 9.5rem minmax(0, 1fr); gap: 24px; align-items: baseline; }
+  .row { grid-template-columns: 200px minmax(0, 1fr); gap: 32px; padding: 72px var(--clear) 110px var(--gutter); }
+  .photos { gap: 36px; }
+  .photos figure:nth-child(2) { margin-top: 72px; }
+  .project { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 44px; }
+  .project + .project { margin-top: 88px; }
+  .selector { grid-template-columns: 300px minmax(0, 1fr); gap: 56px; }
   .card { grid-template-columns: minmax(0, 16rem) minmax(0, 1fr); column-gap: 32px; align-items: baseline; }
   .card h3 { grid-row: 1 / span 3; }
   .card > :not(h3) { grid-column: 2; }
-  .photos { grid-template-columns: 1fr 1fr; gap: 36px; align-items: start; }
-  .photos figure:nth-child(2) { margin-top: 72px; }
-  .project { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 44px; align-items: center; }
-  .project + .project { margin-top: 88px; }
-  .selector { grid-template-columns: 300px minmax(0, 1fr); gap: 56px; }
-  .dock { right: 24px; bottom: 24px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   #hobby { transition: none; }
-  .gauge, .gauge::before, #fan * { transition: none !important; }
 }
-@media print { .dock, .grain { display: none; } }
+@media print { .menu, .sky, .grain { display: none; } .sheet { min-height: 0; } }
