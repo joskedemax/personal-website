@@ -99,10 +99,22 @@
   const names = sheets.map((s) => s.dataset.section);
   const LAST = sheets.length - 1;
   const SUN = '#fff6df', LIVE = '#e95c20', MARK = '#f4f5f2';
-  const LIGHT = ['#f8cf5a', '#f5ab3f', '#ef832f', '#e95c20', '#d9472b', '#bf3a30'].map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
-  const skyAt = (p) => {
-    const i = clamp(Math.floor(p), 0, LIGHT.length - 2), t = clamp(p - i, 0, 1);
-    return `rgb(${LIGHT[i].map((v, k) => Math.round(mix(v, LIGHT[i + 1][k], t))).join(',')})`;
+  const LIGHT = ['#f5ab3f', '#ef832f', '#e95c20', '#d9472b', '#bf3a30'].map((c) => [1, 3, 5].map((i) => parseInt(c.slice(i, i + 2), 16)));
+  const lightAt = (section) => {                   // the light, spread evenly over the sections
+    const p = (section / LAST) * (LIGHT.length - 1), i = clamp(Math.floor(p), 0, LIGHT.length - 2), t = clamp(p - i, 0, 1);
+    return LIGHT[i].map((v, k) => mix(v, LIGHT[i + 1][k], t));
+  };
+  const rgb = (c) => `rgb(${c.map(Math.round).join(',')})`;
+  const skyAt = (p) => rgb(lightAt(p));
+  // Some phones keep their buttons in a bar beside the page (a closed iPhone Duo, or a phone held
+  // sideways) and color it like the background behind the page. There the sky shows all the time:
+  // the orange of the intro first, then the light of wherever you are.
+  let beside = false, tinted = '';
+  const FIELD = LIGHT[2];
+  const tint = (p, c) => {
+    const page = p < 1 ? FIELD.map((v, k) => mix(v, lightAt(1)[k], p)) : lightAt(p), light = lightAt(pos.x);
+    const next = beside ? rgb(page.map((v, k) => mix(v, light[k], c))) : away ? rgb(light) : '';
+    if (next !== tinted) document.body.style.backgroundColor = tinted = next;
   };
   const put = (n, attrs) => { for (const k in attrs) n.setAttribute(k, typeof attrs[k] === 'number' ? attrs[k].toFixed(2) : attrs[k]); };
 
@@ -131,6 +143,8 @@
   function measureScreen() {
     W = document.documentElement.clientWidth;
     H = innerHeight;
+    const wide = innerWidth > H ? Math.max(screen.width, screen.height) : Math.min(screen.width, screen.height);
+    beside = matchMedia('(pointer: coarse)').matches && wide - innerWidth > 24 && wide - innerWidth < 160;
     const full = menu.offsetHeight;                // stays the same when a phone hides its address bar
     const r = clamp(Math.min(50 + (W - 375) * 0.045, H * 0.1), 40, 84), S = W > 700 ? 0.52 : 0.46;
     const clear = parseFloat(getComputedStyle(document.querySelector('.row')).paddingRight);
@@ -182,7 +196,7 @@
       driving = true;
       away = true;
       world.inert = true;
-      sky.style.visibility = 'visible';
+      sky.style.display = 'block';
       sheets.forEach((s) => { s.style.willChange = 'transform'; });
     }
     open.target = bow.target = 1;
@@ -205,7 +219,7 @@
     away = false; driving = false;
     open.x = open.v = 0;
     world.inert = false;
-    sky.style.visibility = 'hidden';
+    sky.style.display = '';                        // gone, not just hidden: Safari keeps the color of a hidden layer
     sheets.forEach((s) => { s.style.transform = s.style.clipPath = s.style.visibility = s.style.willChange = ''; });
   }
   const closeIn = (ms) => { clearTimeout(closeTimer); closeTimer = setTimeout(stepIn, ms); };
@@ -337,6 +351,7 @@
       });
     }
 
+    tint(p, c);
     const near = away ? Math.round(p) : sheetAt(y + H * 0.45);
     if (near !== at) {
       at = near;
