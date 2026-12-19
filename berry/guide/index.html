@@ -1,0 +1,690 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Berry user manual</title>
+<meta name="description" content="User manual for Berry, an iPhone app and widget: how to build it from the code, and what every screen does, with a picture of each.">
+<link rel="preload" href="../../assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
+<style>
+@font-face { font-family: "Bricolage Grotesque"; font-style: normal; font-weight: 200 800; font-display: swap; src: url("../../assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2") format("woff2"); }
+@font-face { font-family: "DM Mono"; font-style: normal; font-weight: 400; font-display: swap; src: url("../../assets/fonts/dm-mono-latin-400-normal.woff2") format("woff2"); }
+</style>
+<style>
+/* Joskedemax. One flat panel, ink words, one string down the side with a bead for each chapter.
+   The only live thing is the sun on the chapter you are reading. No boxes, no lines around things. */
+:root {
+  --panel: #e4e6e3;
+  --ink: #14171a;
+  --muted: #555c60;
+  --dot: #e95c20;
+  --faint: rgba(20, 23, 26, 0.28);
+  --loud: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+  --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --panel: #121416; --ink: #e8eae7; --muted: #8d9498; --dot: #f06f35; --faint: rgba(232, 234, 231, 0.3);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --panel: #121416; --ink: #e8eae7; --muted: #8d9498; --dot: #f06f35; --faint: rgba(232, 234, 231, 0.3);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; background: var(--panel); color: var(--ink);
+  font: 400 17px/1.5 var(--loud); font-optical-sizing: auto;
+  -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+}
+.page { max-width: 1120px; margin: 0 auto; padding: 56px 20px 96px; display: grid; gap: 56px; }
+@media (min-width: 940px) {
+  .page { grid-template-columns: 200px minmax(0, 1fr); gap: 56px; padding-top: 96px; }
+  header { grid-column: 2; }
+  .page > nav { grid-column: 1; grid-row: 2; position: sticky; top: 32px; align-self: start; }
+  main { grid-column: 2; grid-row: 2; }
+}
+
+/* Words */
+h1, h2, h3, p, ol, ul, figure, dl, dd { margin: 0; }
+h1 { font: 400 68px/0.96 var(--loud); letter-spacing: -0.04em; }
+h2 { font: 400 44px/1.02 var(--loud); letter-spacing: -0.035em; text-wrap: balance; }
+h3 { font: 400 24px/1.15 var(--loud); letter-spacing: -0.025em; text-wrap: balance; }
+.say { font: 400 32px/1.12 var(--loud); letter-spacing: -0.03em; max-width: 21em; text-wrap: balance; }
+.label, figcaption, .lead, th {
+  font: 400 12px/1.5 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+}
+p, li, dd { max-width: 62ch; overflow-wrap: anywhere; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1.5px; }
+a:focus-visible, nav a:focus-visible { outline: 2px solid var(--dot); outline-offset: 4px; border-radius: 4px; }
+em { font-style: normal; font-family: var(--mono); font-size: 0.82em; letter-spacing: 0.02em; }
+@media (max-width: 560px) {
+  h1 { font-size: 52px; }
+  h2 { font-size: 34px; }
+  .say { font-size: 25px; }
+}
+
+header { display: grid; gap: 20px; }
+
+/* The string of chapters */
+nav { position: relative; padding-left: 28px; }
+nav::before { content: ""; position: absolute; left: 6.25px; top: -10px; bottom: -10px; width: 1.5px; background: var(--ink); }
+nav ol { list-style: none; padding: 0; display: grid; gap: 2px; }
+nav li { position: relative; max-width: none; }
+nav li::before { content: ""; position: absolute; left: -25.5px; top: 14px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+nav a { display: block; padding: 6px 0; text-decoration: none; font-size: 17px; line-height: 1.35; color: var(--muted); transition: color 0.2s, transform 0.45s cubic-bezier(0.3, 1.7, 0.5, 1); }
+nav a:hover { color: var(--ink); }
+nav a[aria-current="true"] { color: var(--ink); transform: translateX(6px); }
+.sun { position: absolute; left: -2px; top: 0; width: 18px; height: 18px; border-radius: 50%; background: var(--dot); z-index: 1; transform: translateY(9px); transition: transform 0.55s cubic-bezier(0.3, 1.7, 0.5, 1); }
+@media (max-width: 939px) {
+  nav ol { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); column-gap: 20px; }
+  nav::before { display: none; }
+  nav { padding-left: 0; }
+  nav li { padding-left: 18px; }
+  nav li::before { left: 0; }
+  .sun { display: none; }
+  nav a[aria-current="true"] { transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  nav a, .sun { transition: none; }
+}
+
+/* Chapters */
+main { display: grid; gap: 96px; min-width: 0; }
+section { display: grid; gap: 32px; scroll-margin-top: 32px; min-width: 0; }
+.part { display: grid; gap: 12px; }
+.part > h3 { margin-bottom: 0; }
+
+/* Pictures: the screen is the same panel as the page, so it needs no frame */
+.shots { display: flex; flex-wrap: wrap; gap: 32px 20px; align-items: flex-start; }
+figure { width: 224px; display: grid; gap: 12px; }
+figure img { display: block; width: 100%; height: auto; border-radius: 26px; }
+figure.wide { width: min(100%, 620px); }
+figure.wide img { border-radius: 16px; }
+figcaption { max-width: 28ch; }
+@media (max-width: 560px) {
+  .shots { gap: 32px 12px; }
+  figure { width: calc(50% - 6px); }
+  figure img { border-radius: 20px; }
+  figure.wide { width: 100%; }
+}
+
+/* A thing, then its fact */
+.facts { display: grid; grid-template-columns: minmax(150px, 15em) minmax(0, 1fr); gap: 12px 32px; align-items: baseline; }
+.facts dt { font: 400 20px/1.25 var(--loud); letter-spacing: -0.02em; }
+.facts dd { color: var(--muted); }
+.facts dd b { font-weight: 400; color: var(--ink); }
+@media (max-width: 640px) {
+  .facts { grid-template-columns: 1fr; gap: 2px; }
+  .facts dd { margin-bottom: 14px; }
+}
+
+/* Steps on a string */
+.steps { list-style: none; padding: 0 0 0 28px; position: relative; display: grid; gap: 20px; counter-reset: step; }
+.steps::before { content: ""; position: absolute; left: 6.25px; top: 8px; bottom: 8px; width: 1.5px; background: var(--ink); }
+.steps li { position: relative; display: grid; gap: 4px; }
+.steps li::before { content: ""; position: absolute; left: -25.5px; top: 9px; width: 7px; height: 7px; border-radius: 50%; background: var(--ink); }
+.steps h3 { font-size: 20px; }
+.steps p { color: var(--muted); }
+
+/* The rules */
+.rules { display: grid; gap: 32px; }
+.rule { display: grid; gap: 8px; }
+.rule .line { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) 7.5em; gap: 4px 20px; align-items: baseline; }
+.rule .when { font: 400 13px/1.5 var(--mono); color: var(--muted); }
+.rule .lead { text-align: right; }
+@media (max-width: 640px) {
+  .rule .line { grid-template-columns: minmax(0, 1fr) auto; }
+  .rule .when { grid-column: 1 / -1; }
+  .rule .when:empty { display: none; }
+  .rule { gap: 12px; }
+}
+
+/* Open or settled: a full ball is something, a ring is nothing left */
+.balls { list-style: none; padding: 0; display: grid; gap: 20px; }
+.balls li { position: relative; padding-left: 30px; display: grid; gap: 2px; }
+.balls li::before { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); }
+.balls.rings li::before { background: none; box-shadow: inset 0 0 0 1.5px var(--ink); }
+.balls h3 { font-size: 20px; }
+.balls p { color: var(--muted); }
+.quiet { color: var(--muted); }
+pre { margin: 4px 0; font: 400 13px/1.7 var(--mono); color: var(--ink); white-space: pre-wrap; overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<div class="page">
+
+<header>
+  <p class="label">User manual · version 0.10 · 18 December 2026</p>
+  <h1>Berry</h1>
+  <p class="say">What still needs arranging, hung on the day to do it.</p>
+  <p>Berry reads the calendars on your iPhone. It finds your work trips and holds them against the family's plans and the kids' week. It also thinks of what comes before an event: a present, a babysitter, a bag to pack. Each of those hangs as a berry on a string. You pull it off when it is done.</p>
+  <p class="label">The pictures use example data: Sam and Noor, a client visit to Berlin.</p>
+  <p class="label"><a href="../">The story behind Berry</a></p>
+</header>
+
+<nav aria-label="Chapters">
+  <span class="sun" aria-hidden="true"></span>
+  <ol>
+    <li><a href="#build">Build it</a></li>
+    <li><a href="#start">Start</a></li>
+    <li><a href="#radar">The radar</a></li>
+    <li><a href="#moving">Moving around</a></li>
+    <li><a href="#trips">Trips</a></li>
+    <li><a href="#kids">Kids</a></li>
+    <li><a href="#holidays">Holidays</a></li>
+    <li><a href="#school">School</a></li>
+    <li><a href="#thinks">Thinks ahead</a></li>
+    <li><a href="#reminders">Reminders, widget</a></li>
+    <li><a href="#light">Light and sky</a></li>
+    <li><a href="#duo">Duo, open</a></li>
+    <li><a href="#know">Good to know</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<section id="build">
+  <h2>Build it</h2>
+  <p>Berry is not in the App Store. You put it on your own iPhone from a Mac, from the code. It was made for one family in Flanders: the school holidays are the Flemish ones, and the rules read titles in Dutch and English.</p>
+  <ol class="steps">
+    <li><h3>What you need</h3>
+      <p>A Mac with Xcode 15 or newer. An iPhone with iOS 17 or newer, and its cable. An Apple account; a free one works.</p></li>
+    <li><h3>Get the code</h3>
+      <pre>git clone https://github.com/joskedemax/berry.git
+cd berry</pre>
+      <p>The project still has its first name, Family Radar.</p></li>
+    <li><h3>Make it yours</h3>
+      <p>The code carries my name in two files, and Apple gives such a name to one account only. Put your own in place of <em>com.joskedemax</em>: everywhere in <em>project.yml</em>, and once in <em>Packages/RadarCore/Sources/RadarCore/Storage.swift</em>.</p></li>
+    <li><h3>Make the project</h3>
+      <pre>brew install xcodegen
+xcodegen generate
+open FamilyRadar.xcodeproj</pre></li>
+    <li><h3>Sign it</h3>
+      <p>In Xcode, select the target FamilyRadar, open Signing &amp; Capabilities and choose your team. Do the same for FamilyRadarWidget.</p></li>
+    <li><h3>Look first, without your calendars</h3>
+      <p>Start it with the launch argument <em>-demo</em> and it shows the example family from the pictures. Nothing of it is saved. In Xcode: Product, Scheme, Edit Scheme, Run, Arguments. This works in the simulator too, without an iPhone.</p></li>
+    <li><h3>Put it on the phone</h3>
+      <p>Plug in the iPhone, pick it at the top of Xcode's window and press Run. The first time the iPhone asks for Developer Mode, under Settings, Privacy &amp; Security. It can also ask you to trust your own Apple account, under Settings, General, VPN &amp; Device Management.</p></li>
+    <li><h3>Seven days</h3>
+      <p>With a free Apple account the app opens for seven days. Then you press Run again. What you entered stays. A paid developer account takes that limit away.</p></li>
+  </ol>
+</section>
+
+<section id="start">
+  <h2>Start</h2>
+  <p>The first time Berry opens.</p>
+  <ol class="steps">
+    <li><h3>Calendars on the iPhone</h3>
+      <p>Berry has no sign-in of its own. It reads what the iPhone's Calendar has. Add your Google account under Settings, Apps, Calendar, Calendar Accounts, and leave Calendars on. A calendar somebody shares with you only arrives once it is ticked at calendar.google.com/calendar/syncselect.</p></li>
+    <li><h3>Allow calendars and notifications</h3>
+      <p>Berry asks the first time it opens. It only reads. It never changes an event.</p></li>
+    <li><h3>Set up, for work</h3>
+      <p>Tick the calendars that hold your trips.</p></li>
+    <li><h3>Set up, for family</h3>
+      <p>Tick the calendars with the family's plans. One calendar may be ticked for both. A work dinner in the evening can then get a babysitter berry; throw it aside when it is wrong.</p></li>
+    <li><h3>Partner</h3>
+      <p>The name Berry uses in its words: <em>Tell Dorien about Client visit Berlin</em>.</p></li>
+    <li><h3>Kids</h3>
+      <p>Enter each weekly thing of the kids once, with when it ends and who picks up.</p></li>
+    <li><h3>School</h3>
+      <p>The school holidays are there already. For the school's own days, pick its calendar as a PDF under Set up, School calendar.</p></li>
+  </ol>
+</section>
+
+<section id="radar">
+  <h2>The radar</h2>
+  <p>The first screen. The time ahead is a string. The sun is where you look. Berries hang under the moment to do something.</p>
+  <div class="shots">
+    <figure><img src="radar.jpg" width="478" height="1040" alt="The radar on today. At the top the word Today and beside it a ring that says Days. Under it what is planned: Sam, basketball. Then a string with a large sun on the first bead. Five berries hang under the sun as a list, each with its name and a date beside it."><figcaption>Today. Five berries on one day hang as a list.</figcaption></figure>
+    <figure><img src="day.jpg" width="478" height="1040" alt="The sun on Monday the 21st. Planned: a birthday party. A berry hangs low: School show without you, 28 December, you are away."><figcaption>Monday. The clash hangs a week before the show.</figcaption></figure>
+    <figure><img src="months.jpg" width="478" height="1040" alt="The ring on Months, the sun on February. Planned: Spring break, one week, open. A berry: Something for Dorien, Valentine, in 8 weeks."><figcaption>Months. February.</figcaption></figure>
+  </div>
+
+  <dl class="facts">
+    <dt>The words</dt>
+    <dd>At the top the moment the sun is on. Under it what is planned there: trips, holidays, family events, the school's dates and, in Days, the kids' weekly things. Tap a trip, a holiday or a kids' thing to open it. A cord at the top left says <em>Radar, back</em>.</dd>
+    <dt>The ring</dt>
+    <dd>Beside the day. How far you look. <b>Days</b> is today and six more. <b>Weeks</b> is the four weeks after that. <b>Months</b> is the five months from there. Tap the ring to step on, or turn it. A dot outside it is filled where something still needs you.</dd>
+    <dt>The string</dt>
+    <dd>A bead is a moment with something planned. A speck is an empty one. Slide the sun along it, or tap anywhere on the string. Moving along it is quiet: the sky stays away until you take a berry.</dd>
+    <dt>A berry</dt>
+    <dd>One thing to arrange. Under the sun it hangs low and says what it is, and why. Two hang next to each other. More than two hang under each other, as a list.</dd>
+  </dl>
+
+  <div class="part">
+    <h3>What you do with a berry</h3>
+    <dl class="facts">
+      <dt>Pull it down, or tap it</dt>
+      <dd>Done. It becomes a ring and says what holds now: <em>Dorien knows about Client visit Berlin</em>.</dd>
+      <dt>Throw it sideways</dt>
+      <dd>Not needed. Also a ring, with other words: <em>No present needed</em>.</dd>
+      <dt>Pull or tap the ring</dt>
+      <dd>Undo. The berry hangs again.</dd>
+      <dt>A ring stays</dt>
+      <dd>What is taken care of stays in sight, so you know it is done. For the rest of that day the ring hangs where the berry hung. From the next day it hangs on the day it was for: the day you leave, the day of the show, the first day of the holiday. It goes when that day has passed. Along the string a small ring marks every moment with something done.</dd>
+    </dl>
+  </div>
+  <div class="part">
+    <h3>A list</h3>
+    <p>More than two on one moment hang under each other on one cord from the sun. Each has its name and its date beside it, so you read them all at once.</p>
+    <dl class="facts">
+      <dt>Tap a row</dt>
+      <dd>Done. The berry becomes a ring, and the row says what holds now, with <em>Undo</em>. Tap it again to take it back.</dd>
+      <dt>Throw a row sideways</dt>
+      <dd>Not needed.</dd>
+      <dt>Move it up or down</dt>
+      <dd>When the list is longer than the room. The cord runs on past the bottom when there is more. Moving it is quiet.</dd>
+      <dt>What is done</dt>
+      <dd>Stays where it is while you look. The next time you come by it hangs last.</dd>
+    </dl>
+  </div>
+  <div class="shots">
+    <figure><img src="list.jpg" width="478" height="1040" alt="Today's list in an orange sky, just after a tap on the first row. That row is a ring now and says Dorien knows about Client visit Berlin, Undo. Four berries hang under it: Plan Spring break, Are the ID cards still valid, A babysitter, Christmas presents."><figcaption>After a tap on the first row.</figcaption></figure>
+    <figure><img src="thrown.jpg" width="478" height="1040" alt="The sky is orange after a touch. The third row of today's list is a ring with the words No cards needed and Undo."><figcaption>Thrown aside. The ring says what holds, with undo.</figcaption></figure>
+    <figure><img src="ring.jpg" width="478" height="1040" alt="Today, later. Four berries in the list, and last a ring with the words Dorien knows about Client visit Berlin, you leave on 27 December."><figcaption>Later that day. The ring is still there, last in the list, and says what was done.</figcaption></figure>
+  </div>
+
+  <div class="part">
+    <h3>Which berries hang, and when</h3>
+    <p>A berry hangs on the day to do it. When that day has passed it hangs on today.</p>
+    <dl class="facts">
+      <dt>Tell Dorien about a trip</dt>
+      <dd><b>10 days before you leave.</b> Done marks the trip as told, the same as the cord in Trips.</dd>
+      <dt>School show without you</dt>
+      <dd><b>7 days before.</b> A family event during a trip. Done ticks the clash in the trip.</dd>
+      <dt>Who does Sam, basketball?</dt>
+      <dd><b>7 days before.</b> A kids' thing you bring to or pick up from, while you are away.</dd>
+      <dt>Away during Winter break</dt>
+      <dd><b>7 days before.</b> A trip that falls in a holiday of yours or in a school holiday.</dd>
+      <dt>Plan Spring break</dt>
+      <dd><b>On the day planning starts.</b> Done sets the holiday to Decided. Then <em>Book Spring break</em> hangs, and done sets it to Booked. Thrown aside sets it to Home.</dd>
+      <dt>A present, a babysitter, a bag</dt>
+      <dd>What Berry thinks of by itself. See <a href="#thinks">Thinks ahead</a>.</dd>
+    </dl>
+  </div>
+</section>
+
+<section id="moving">
+  <h2>Moving around</h2>
+  <p>There is no tab bar. A small sun hangs on a short line at the right edge, on every screen.</p>
+  <div class="shots">
+    <figure><img src="menu.jpg" width="478" height="1040" alt="The menu is open. The screens are small cards in an orange sky. A string runs down the right with a large sun that says Radar."><figcaption>The places as cards. The sun says where you are.</figcaption></figure>
+    <figure><img src="flying.jpg" width="478" height="1040" alt="The sun is pulled down the string to Holidays. The cards for Kids, Holidays and Set up pass by in a red sky."><figcaption>Pulled down to Holidays.</figcaption></figure>
+  </div>
+  <dl class="facts">
+    <dt>Tap the small sun</dt>
+    <dd>The places come as cards: Radar, Trips, Kids, Holidays, Set up. Tap a card to step in. Left alone, they go away after six seconds.</dd>
+    <dt>Pull the small sun</dt>
+    <dd>It runs along the string and holds at each place. Let go and you step in there, a moment later.</dd>
+    <dt>The cord at the top left</dt>
+    <dd>Shows when you opened something. It carries the name of where you came from. Pull or tap it to go back.</dd>
+  </dl>
+</section>
+
+<section id="trips">
+  <h2>Trips</h2>
+  <p>A trip is an event in a work calendar that runs past midnight, or one with a trip word in its title. The words are trip, travel, flight, hotel, offsite, conference, reis, vlucht and beurs. Change them in Set up.</p>
+  <div class="shots">
+    <figure><img src="trips.jpg" width="478" height="1040" alt="The list of trips. Client visit Berlin, 27 Dec to 29 Dec, not told, with the sun on it and the word Open at the right. Below it Conference Lisbon, 23 Jan to 25 Jan, not told, with a full ball."><figcaption>The list. Every trip says its days. The one the sun is on says Open.</figcaption></figure>
+    <figure><img src="trip.jpg" width="478" height="1040" alt="Client visit Berlin, opened. A cord with a ring: Dorien, not told. Two clashes with rings: During Winter break and School show. Buttons: Send word and Not a trip."><figcaption>One trip, not told yet.</figcaption></figure>
+    <figure><img src="told.jpg" width="478" height="1040" alt="The same trip after a pull on the cord. The ball is full: Dorien knows."><figcaption>After a pull on the cord.</figcaption></figure>
+  </div>
+  <dl class="facts">
+    <dt>The list</dt>
+    <dd>Every trip says its days and where it stands: <em>not told</em>, <em>2 to sort</em> or <em>sorted</em>. A full ball needs something. A ring is sorted. Tap a trip and the sun goes there, with the word <em>Open</em>. Tap it again and it opens.</dd>
+    <dt>Also a trip</dt>
+    <dd>Long work events Berry did not take for a trip: all day, or four hours and longer. Tick one to make it a trip.</dd>
+    <dt>The cord</dt>
+    <dd>Dorien <em>knows</em> or is <em>not told</em>. Pull or tap. The berry on the radar follows.</dd>
+    <dt>Clashes</dt>
+    <dd>Family events and school dates during the trip, kids' things you bring to or pick up from, and holidays the trip falls in. Tick one when it is sorted.</dd>
+    <dt>Send word</dt>
+    <dd>Opens the iPhone's share sheet with a message that is ready: the dates, and what the trip overlaps with. You choose where it goes. It does not mark the trip as told. You pull the cord for that.</dd>
+    <dt>Not a trip</dt>
+    <dd>Takes it out of the list. It then stands under Also a trip, if it is long.</dd>
+  </dl>
+</section>
+
+<section id="kids">
+  <h2>Kids</h2>
+  <p>The kids' week: every thing that comes back each week, and who does it.</p>
+  <div class="shots">
+    <figure><img src="kids.jpg" width="478" height="1040" alt="The kids' week. Sam gymnastics, Monday 12:00, yours, with the sun on it and the word Edit at the right. Below it Sam basketball, Thursday 16:45 to 18:00, yours, and Noor drawing class, Friday 15:20 to 17:00, Dorien, you pick up. A button: Add one."><figcaption>The week. Every thing says its day and hours. The one the sun is on says Edit.</figcaption></figure>
+    <figure><img src="kid.jpg" width="478" height="1040" alt="One weekly thing, opened. A string with Sam, basketball, Thursday, 16:45, 18:00 ends, You, You pick up, Stops. The sun is on the end time, and right under that row two dials set the hour, 18, and the minutes, 00. Under each dial stand a minus, its name and a plus. Then a button No end time. The rows after it, You, You pick up and Stops, have moved down."><figcaption>One thing. The dials hang under the row they set.</figcaption></figure>
+    <figure><img src="kid-new.jpg" width="478" height="1040" alt="A new thing. The first row says Sam. The sun is on the second row, What, with the cursor in it and the keyboard up. Under the row two words to tap: basketball and gymnastics."><figcaption>A new one. You write in the row; words you used before are one tap away.</figcaption></figure>
+  </div>
+  <dl class="facts">
+    <dt>The week</dt>
+    <dd>Every thing says its day, its hours and who does it, also the ones the sun is not on. A full ball is yours, to bring or to pick up. Tap a thing and the sun goes there, with the word <em>Edit</em>. Tap it again and it opens.</dd>
+    <dt>Add one</dt>
+    <dd>Makes a new thing and opens it with the keyboard up on <em>Who</em>.</dd>
+    <dt>A row</dt>
+    <dd>Tap one and what sets it opens right under it: a wheel, two dials, a switch. The rows after it make room. Tap the row again and it closes.</dd>
+    <dt>A dial</dt>
+    <dd>Turn it with a finger anywhere on it. Every step is a click of the same size, also on a dial with seventy of them. Or tap a side for one step: left is one less, right is one more, with a minus and a plus to mark them. The number you see when you let go is the number you get.</dd>
+    <dt>Who, what</dt>
+    <dd>The child's name and the thing, written in the row itself. Names you used before stand under it, and a tap writes one. Return goes on to the next row. The row you write in stays above the keyboard. Berry learns the kids' names from here, for the rules about birthdays and babysitters.</dd>
+    <dt>Day, starts</dt>
+    <dd>The weekday, and the hour and minutes on two dials. Hours run from 6 to 22, minutes per five.</dd>
+    <dt>Ends</dt>
+    <dd>The same two dials. Until you turn one, there is no end time. <em>No end time</em> takes it away again.</dd>
+    <dt>Does it</dt>
+    <dd>Who brings: You, Dorien or Other.</dd>
+    <dt>Picks up</dt>
+    <dd>You, Dorien or Other. It starts as the one who does it.</dd>
+    <dt>In holidays</dt>
+    <dd><em>Stops</em> or <em>Goes on</em>. A thing that stops does not show during a holiday in your list.</dd>
+    <dt>Done</dt>
+    <dd>Back to the week. Each change counts at once, so the cord at the top does the same. A new thing you leave without a name is not kept.</dd>
+    <dt>Remove</dt>
+    <dd>Under Done. Takes the thing out of the week.</dd>
+  </dl>
+  <p>What Berry does with it: every thing shows on the radar's days, with its times, who goes and who picks up. When bringing is yours you get a reminder 45 minutes before the start. When picking up is yours you get one half an hour before the end, and it is a bead in the widget. When you are away on a trip a berry asks who does it.</p>
+</section>
+
+<section id="holidays">
+  <h2>Holidays</h2>
+  <p>The holidays you plan: a school holiday you ticked, or your own time off. Berry tells you when to start planning one.</p>
+  <div class="shots">
+    <figure><img src="hols.jpg" width="478" height="1040" alt="The list of holidays. Winter break, 23 Dec to 5 Jan, booked, with the sun on it and the word Edit at the right. Below it Spring break, 10 Feb to 16 Feb, plan now. Under School holidays four rings: Paasvakantie, Zomervakantie, Herfstvakantie, Kerstvakantie, each with its dates. A button: Add one."><figcaption>Your list, and the school holidays to pick from.</figcaption></figure>
+    <figure><img src="hol.jpg" width="478" height="1040" alt="Spring break, opened. A string with its name, 10 Feb 2027, 7 days, Open, 8 weeks, Notes. The sun is on the first day, and right under that row two dials set the day, 10, and the month, Feb, each with a minus and a plus under it. Below the string a button: Done."><figcaption>One holiday. The sun is on its first day.</figcaption></figure>
+  </div>
+  <dl class="facts">
+    <dt>The list</dt>
+    <dd>Every holiday says its first and last day and its status. <em>Plan now</em> when planning should have started. A ring is settled: Booked or Home. Tap a holiday and the sun goes there, with the word <em>Edit</em>. Tap it again and it opens.</dd>
+    <dt>School holidays</dt>
+    <dd>The school holidays of the coming year that are not in your list. Tick one to plan it. See <a href="#school">School</a>.</dd>
+    <dt>In the calendar</dt>
+    <dd>All-day events of four days and longer in a family calendar. Tick one to add it as a holiday.</dd>
+    <dt>Starts, long</dt>
+    <dd>Day and month on two dials. The year picks itself: the next time that date comes. Then the number of days, up to 70.</dd>
+    <dt>Status</dt>
+    <dd>Open, Decided, Booked or Home.</dd>
+    <dt>Plan ahead</dt>
+    <dd>How many weeks before it starts you want to begin. 16 for a new one, between 2 and 40.</dd>
+    <dt>Notes</dt>
+    <dd>Anything you want to keep with it.</dd>
+  </dl>
+  <p>What Berry does with it: a berry and an evening reminder on the day planning starts. Kids' things that stop are left out during it. A trip in it counts as a clash. Once it is decided, a berry asks about the ID cards six weeks before.</p>
+</section>
+
+<section id="school">
+  <h2>School</h2>
+  <p>Two things come from school: the holidays every school has, and the days of your own school.</p>
+  <div class="shots">
+    <figure><img src="breaks.jpg" width="478" height="1040" alt="Set up with the sun on Flanders, school holidays. A switch School holidays, Flanders. Below it: Looked up 16 Dec, then Kerstvakantie 21 Dec to 3 Jan, Krokusvakantie 8 Feb to 14 Feb, Paasvakantie 29 Mar to 11 Apr."><figcaption>The school holidays Berry knows.</figcaption></figure>
+    <figure><img src="school.jpg" width="478" height="1040" alt="Set up with the sun on 13 school dates, school-scan.pdf. A button Read another, and the first dates: Instapdag nieuwe kleuters, Carnaval op school, Krokusvakantie."><figcaption>A school calendar, read from a scan.</figcaption></figure>
+    <figure><img src="dates.jpg" width="478" height="1040" alt="The rest of the school dates as ticks: Pedagogische studiedag, Schoolfotograaf, Oudercontact, Zeeklassen, Paasvakantie, Facultatieve verlofdag, Hemelvaart, Schoolfeest, Schoolreis, Laatste schooldag. A button: Forget them."><figcaption>Every date it found. Tap one to leave it out.</figcaption></figure>
+  </div>
+  <div class="part">
+    <h3>School holidays</h3>
+    <dl class="facts">
+      <dt>Berry finds them</dt>
+      <dd>Autumn, Christmas, carnival, Easter and summer, for Flanders. It looks them up online once a month. Without a connection it works them out from the rules they follow, and the two agree.</dd>
+      <dt>They count at once</dt>
+      <dd>Without being in your list: kids' things that stop are left out, a trip in one is a clash, and the summer asks about camp 16 weeks ahead.</dd>
+      <dt>Tick one to plan it</dt>
+      <dd>In Holidays. It then gets a status, a planning day and its berries.</dd>
+      <dt>Set up, school holidays</dt>
+      <dd><em>Flanders</em> or <em>Off</em>, with the next five and where they came from: <em>Looked up 16 Dec</em> or <em>Worked out by rule</em>.</dd>
+    </dl>
+  </div>
+  <div class="part">
+    <h3>The school's own calendar</h3>
+    <dl class="facts">
+      <dt>Pick a PDF</dt>
+      <dd>Set up, School calendar. Choose the file the school sent, from Files or iCloud. Berry reads every date in it, on the phone.</dd>
+      <dt>What it reads</dt>
+      <dd><em>ma 05/10/2026</em>, <em>20/11</em>, <em>15 september</em>, <em>21/12 - 03/01</em>, <em>van 2 tot en met 8 november</em>, <em>6 en 7 mei</em>, and day numbers under a month. Dutch and English. A date without a year goes to the school year the file names.</dd>
+      <dt>A scan works too</dt>
+      <dd>A page that is only a picture is read off the picture.</dd>
+      <dt>The list</dt>
+      <dd>Every date still to come, with a tick. Tap one to leave it out. <em>Read another</em> adds a second file. <em>Forget them</em> clears the list.</dd>
+      <dt>What Berry does with them</dt>
+      <dd>They count as family events. They show on the radar, a trip clashes with them, and the rules read them: a studiedag asks who minds the kids, a schoolreis asks for a bag, a schoolfeest for an outfit.</dd>
+    </dl>
+  </div>
+</section>
+
+<section id="thinks">
+  <h2>Thinks ahead</h2>
+  <p>Fifteen rules read the titles in your family calendars and in the school's dates, in English and Dutch, and hang what somebody has to think of. Each rule can be switched off in Set up. Throw the berries of one rule aside three times in a row and it goes quiet by itself.</p>
+  <div class="shots">
+    <figure><img src="setup.jpg" width="478" height="1040" alt="Set up: a string with Dorien, 1 for work, 1 for family, 9 trip words, Flanders, School calendar, 15 rules, Reminds you, 21 days."><figcaption>Set up.</figcaption></figure>
+    <figure><img src="rules.jpg" width="478" height="1040" alt="Set up with the sun on 15 rules. Below it the rules as ticks: Presents, Kids' birthdays, Babysitter, Days without school, Bags, Shows and matches, Tell school, Guests."><figcaption>The rules, each on or off.</figcaption></figure>
+  </div>
+
+  <div class="rules">
+    <div class="rule"><h3>Presents</h3>
+      <div class="line"><span class="when">party, feest, feestje, fuif</span><span>A present for the party</span><span class="lead">2 days before</span></div>
+      <div class="line"><span class="when">birthday, verjaardag, jarig, turns 8</span><span>A present for the birthday</span><span class="lead">7 days</span></div>
+      <div class="line"><span class="when">a birthday with your partner's name</span><span>A present for Dorien</span><span class="lead">14 days</span></div>
+      <div class="line"><span class="when">wedding, bruiloft, communie, lentefeest, babyborrel, doop, housewarming, jubileum</span><span>A present to bring</span><span class="lead">10 days</span></div>
+    </div>
+    <div class="rule"><h3>Kids' birthdays</h3>
+      <div class="line"><span class="when">a birthday or party with your own child's name, without bij or at</span><span>Invitations for Sam</span><span class="lead">21 days</span></div>
+      <div class="line"><span class="when"></span><span>A present for Sam</span><span class="lead">14 days</span></div>
+      <div class="line"><span class="when"></span><span>A treat for Sam's class</span><span class="lead">2 days</span></div>
+    </div>
+    <div class="rule"><h3>Babysitter</h3>
+      <div class="line"><span class="when">starts at 18:00 or later, no child's name, no word like school, klas, kids, familie</span><span>A babysitter</span><span class="lead">14 days</span></div>
+    </div>
+    <div class="rule"><h3>Days without school</h3>
+      <div class="line"><span class="when">studiedag, pedagogische, facultatieve, verlofdag, vrije dag, geen school, no school</span><span>Who minds the kids?</span><span class="lead">14 days</span></div>
+    </div>
+    <div class="rule"><h3>Bags</h3>
+      <div class="line"><span class="when">schoolreis, uitstap, excursie, sportdag, field trip</span><span>Pack the bag</span><span class="lead">1 day</span></div>
+      <div class="line"><span class="when">bosklas, zeeklas, sneeuwklas, kamp, sleepover, logeren, slaapfeest</span><span>Pack the bag</span><span class="lead">3 days</span></div>
+    </div>
+    <div class="rule"><h3>Shows and matches</h3>
+      <div class="line"><span class="when">show, optreden, voorstelling, toonmoment, schoolfeest, turnfeest</span><span>An outfit for the show</span><span class="lead">3 days</span></div>
+      <div class="line"><span class="when">wedstrijd, match, toernooi, tournament</span><span>Pack the sports bag</span><span class="lead">1 day</span></div>
+    </div>
+    <div class="rule"><h3>Tell school</h3>
+      <div class="line"><span class="when">tandarts, dokter, huisarts, orthodontist, kine, logopedie, ziekenhuis, in school hours and outside a holiday</span><span>Tell school</span><span class="lead">2 days</span></div>
+    </div>
+    <div class="rule"><h3>Guests</h3>
+      <div class="line"><span class="when">komen eten, op bezoek, bij ons, bbq, dinner party</span><span>Groceries for the guests</span><span class="lead">2 days</span></div>
+    </div>
+    <div class="rule"><h3>Summer camp</h3>
+      <div class="line"><span class="when">a holiday longer than four weeks, yours or the school's summer</span><span>Sign up for summer camp</span><span class="lead">16 weeks</span></div>
+    </div>
+    <div class="rule"><h3>ID cards</h3>
+      <div class="line"><span class="when">a holiday that is Decided or Booked</span><span>Are the ID cards still valid?</span><span class="lead">6 weeks</span></div>
+    </div>
+    <div class="rule"><h3>Shoes and coats</h3>
+      <div class="line"><span class="when">1 April, every year</span><span>Do the summer shoes fit?</span><span class="lead">14 days</span></div>
+      <div class="line"><span class="when">15 October, every year</span><span>Do the winter coats fit?</span><span class="lead">14 days</span></div>
+    </div>
+    <div class="rule"><h3>Feast days</h3>
+      <div class="line"><span class="when">Sinterklaas, 6 December</span><span>Presents for Sinterklaas</span><span class="lead">21 days</span></div>
+      <div class="line"><span class="when">Christmas, 25 December</span><span>Christmas presents</span><span class="lead">21 days</span></div>
+    </div>
+    <div class="rule"><h3>For Dorien</h3>
+      <div class="line"><span class="when">Valentine, 14 February</span><span>Something for Dorien</span><span class="lead">5 days</span></div>
+      <div class="line"><span class="when">Mother's Day, second Sunday of May</span><span>Something for Mother's Day</span><span class="lead">7 days</span></div>
+    </div>
+    <div class="rule"><h3>School year</h3>
+      <div class="line"><span class="when">school starts, 1 September</span><span>School supplies</span><span class="lead">14 days</span></div>
+      <div class="line"><span class="when">last day of school, 30 June</span><span>A present for the teachers</span><span class="lead">10 days</span></div>
+    </div>
+    <div class="rule"><h3>Hobbies</h3>
+      <div class="line"><span class="when">15 June, every year</span><span>Sign up for next year's hobbies</span><span class="lead">14 days</span></div>
+    </div>
+  </div>
+
+  <div class="part">
+    <h3>How a title is read</h3>
+    <dl class="facts">
+      <dt>One rule for each event</dt>
+      <dd>The first that fits, in this order: day without school, guests, celebration, show, match, party, birthday, nights away, outing, doctor, evening out.</dd>
+      <dt>Whose party</dt>
+      <dd><em>Feestje bij Lars (Sam)</em> is a party Sam goes to: one present. <em>Verjaardagsfeest Sam</em> is his own: invitations, a present and a treat for class.</dd>
+      <dt>School hours</dt>
+      <dd>Monday to Friday from 8:30 to 15:30, on Wednesday until 12:00.</dd>
+      <dt>Needs the Kids list</dt>
+      <dd>The babysitter and everything about school, seasons and Sinterklaas only think along once Kids holds at least one thing.</dd>
+    </dl>
+  </div>
+
+  <div class="part">
+    <h3>The phone's own model</h3>
+    <p>For an event in the next 60 days that no rule knows, Berry can ask the model that runs on the iPhone itself. It gives at most two things to arrange. Nothing leaves the phone. It needs Apple Intelligence switched on. Without it the line in Set up says <em>Rules only</em>, and the rules do all the work.</p>
+  </div>
+</section>
+
+<section id="reminders">
+  <h2>Reminders and the widget</h2>
+  <dl class="facts">
+    <dt>45 minutes before</dt>
+    <dd>Each kids' thing you bring to: <em>Sam: basketball. At 16:45. This one is yours.</em></dd>
+    <dt>30 minutes before the end</dt>
+    <dd>Each one you pick up from: <em>Pick up Sam. Basketball ends at 18:00. This one is yours.</em></dd>
+    <dt>19:30, tonight</dt>
+    <dd>One reminder for what presses, with the first thing by name and how many more.</dd>
+    <dt>19:30, planning day</dt>
+    <dd>On the day planning a holiday should start: <em>Time to plan Spring break</em>.</dd>
+    <dt>What presses</dt>
+    <dd>A trip not told within 21 days of leaving. A clash within 14 days. A holiday with half its planning time gone. A berry of today whose event is three days off or less.</dd>
+    <dt>Set up</dt>
+    <dd><em>Reminds you</em> or <em>Stays quiet</em>, and the number of days for a trip, between 3 and 90.</dd>
+    <dt>Open it now and then</dt>
+    <dd>Berry sets the reminders for the next 14 days each time it is open. The widget also gets what it shows then.</dd>
+  </dl>
+  <div class="part">
+    <h3>The widget</h3>
+    <p>Add it from the Home Screen: hold an empty spot, Edit, Add Widget, Berry.</p>
+    <dl class="facts">
+      <dt>The ring</dt>
+      <dd>Tap it and you look further: <b>Days</b>, <b>Weeks</b>, <b>Months</b>. The moon inside fills up: a crescent, half, full. A dot outside is filled where something still needs you.</dd>
+      <dt>A berry</dt>
+      <dd>Needs you. Tap it and it is taken care of: it becomes a ring, the count goes down, and the app knows when you open it. Tap the ring to take it back.</dd>
+      <dt>A ring</dt>
+      <dd>Taken care of. It says what holds now and <em>Done</em>, on the same days as in the app.</dd>
+      <dt>A bead</dt>
+      <dd>Planned: a trip, a holiday, a family event, a kids' thing with its times.</dd>
+      <dt>Small</dt>
+      <dd>How many need you, the ring, and the first thing. Its ring starts where the first thing that needs you is.</dd>
+      <dt>Medium</dt>
+      <dd>The ring on the left. On the wire: how many need you, and two rows.</dd>
+      <dt>Large</dt>
+      <dd>How many need you and the next holiday. The wire runs across with a bead on every moment that has something planned, turns at the sun, and goes down with five rows.</dd>
+      <dt>Lock Screen</dt>
+      <dd>A count, or the count with the first thing, or one line: <em>3 need you</em>, <em>All clear</em>.</dd>
+      <dt>The sky</dt>
+      <dd>Comes for eight seconds after a touch, in the color of how far you look.</dd>
+      <dt>Anywhere else</dt>
+      <dd>A tap opens Berry.</dd>
+      <dt>Open it now and then</dt>
+      <dd>The widget shows what the app last wrote down. The days move on by themselves. After two days without the app it says from which day it is: <em>From 14 Dec</em>.</dd>
+    </dl>
+  </div>
+  <div class="shots">
+    <figure><img src="widget.jpg" width="478" height="1040" alt="A Home Screen with the large Berry widget: 15 need you, Winter break in 6 days, a ring that says Days, a wire with beads across, and four berries going down: Are the ID cards still valid, A babysitter, Christmas presents, Tell Dorien about Client visit Berlin. Then: And 11 more."><figcaption>Large, on a Home Screen.</figcaption></figure>
+    <figure><img src="widgets.jpg" width="478" height="1040" alt="The three sizes under each other. Small: 14 need you and the first berry. Medium: the ring with Days and two berries. Large: three berries and a ring that says Dorien knows about Client visit Berlin, Done, Sat 26 Dec."><figcaption>Small, medium, large. The ring in the last row is done.</figcaption></figure>
+  </div>
+  <div class="part">
+    <h3>On the stand</h3>
+    <p>StandBy is what the iPhone shows while it stands: the Duo half open on a table, or any iPhone on its charger, on its side. Apple lets no app make a face of its own there. A face holds widgets, and when the Duo stands half open StandBy shows the face with the square widgets. So Berry brings a second widget for it: <b>Berry, on the stand</b>. It is a picture first: today as a string under the sky.</p>
+    <dl class="facts">
+      <dt>The sky</dt>
+      <dd>The light outside. Amber around noon, deeper through the afternoon, red when the sun goes down, then night. It follows the real sunrise and sunset, so in December it is dark before five, and a winter noon is never as light as a summer one. At dusk the night comes from above and the red stays longest down by the string.</dd>
+      <dt>The string</dt>
+      <dd>Today, from six in the morning on the left to ten at night on the right. The small dots are nine, noon, three, six and nine.</dd>
+      <dt>The sun</dt>
+      <dd>Now. It moves along the string and pulls it down where it hangs. It is larger the lower it stands. After dark the moon hangs there, as full as it is that night, and the stars turn around once a day.</dd>
+      <dt>A ball on the string</dt>
+      <dd>Something planned today, where it starts. The string is thick for as long as it lasts. When it is over it is a ring.</dd>
+      <dt>The fruit</dt>
+      <dd>What needs you today hangs under the sun, five at most. What has waited for days hangs lower. By day it is dark against the light, in the dark it glows. What you took care of today stays, as a ring.</dd>
+      <dt>The words</dt>
+      <dd>One thing: what is planned next today, <em>Sam, basketball, 16:45, yours</em>. Once it runs: <em>Until 18:00, yours</em>. With nothing more planned today: the first thing that needs you. Then what comes on a later day, or <em>All clear</em>.</dd>
+      <dt>Wide</dt>
+      <dd>The medium size has both: what is planned on the left, and on the right the first thing that needs you, with its berry. Tap the berry and it is taken care of. A tap anywhere else opens Berry.</dd>
+      <dt>By itself</dt>
+      <dd>Every quarter of an hour the picture is drawn again, and when something starts or ends.</dd>
+      <dt>Put it there</dt>
+      <dd>With StandBy on the screen, hold the widgets to change them, add one, and choose Berry, then <em>Berry, on the stand</em>. It can go on a Home Screen too.</dd>
+    </dl>
+  </div>
+  <div class="shots">
+    <figure><img src="stand.jpg" width="478" height="1040" alt="Eight small faces through a December day. Half past eight: a dark red sky, the sun on the left of the string, five dark berries under it. Half past nine: red. A quarter to one: amber, the sun in the middle. Three: orange. A quarter past four: red, a large sun. Five to five: the night comes from above, the words say Until 18:00, yours. A quarter past five: dark, a moon, orange berries. Half past eleven: night with stars, the moon at the right end, a ring where basketball was, and the words Are the ID cards still valid?"><figcaption>One day, from half past eight in the morning to half past eleven at night.</figcaption></figure>
+    <figure><img src="stand-on.jpg" width="478" height="1040" alt="Four wide faces: half past nine, one, a quarter past four and half past seven in the evening. On the left Sam, basketball, 16:45, yours. On the right a berry and Are the ID cards still valid? Wed 23 Dec. The last one is night, with the moon and orange berries."><figcaption>Wide: what is planned on the left, what needs you on the right.</figcaption></figure>
+    <figure><img src="stand-home.jpg" width="478" height="1040" alt="A Home Screen in the simulator with the small face at the top left, orange, the sun on the string and five berries under it. Under it the large Berry widget."><figcaption>As a real widget, on the simulator's Home Screen.</figcaption></figure>
+  </div>
+</section>
+
+<section id="light">
+  <h2>Light and sky</h2>
+  <div class="shots">
+    <figure><img src="dark.jpg" width="478" height="1040" alt="The radar in the dark: a near-black panel, pale words, the same orange sun and berries."><figcaption>Dark.</figcaption></figure>
+    <figure><img src="sky.jpg" width="478" height="1040" alt="The radar just after a tap on a berry: the panel is an orange sky, the sun is pale, beads and berries are dark. The second row of the list is a ring: Spring break is planned, Undo."><figcaption>The sky, after a tap on a berry.</figcaption></figure>
+  </div>
+  <dl class="facts">
+    <dt>The cord at the top right</dt>
+    <dd>Pull or tap it to go from light to dark and back. Berry starts in what the iPhone is set to.</dd>
+    <dt>The sky</dt>
+    <dd>Comes when you do something: pull or throw a berry, turn the ring or a dial, tap a row or a button. It goes when you let go. Sliding the sun along the string, a tap on the string and moving a list stay quiet. Days are early light, months are late light.</dd>
+  </dl>
+</section>
+
+<section id="duo">
+  <h2>Duo, open</h2>
+  <p>On the open inner display the radar takes the whole width. Every other place shows its list on the left and what you opened on the right.</p>
+  <div class="shots">
+    <figure class="wide"><img src="duo-radar.jpg" width="1200" height="844" alt="The radar on the open Duo: the string runs across the whole width, with today's list under the sun at the left."><figcaption>The radar, open.</figcaption></figure>
+    <figure class="wide"><img src="duo-trip.jpg" width="1200" height="844" alt="Trips on the open Duo: the list on the left page, each trip with its days under it, Client visit Berlin opened on the right page."><figcaption>Trips: the list left, the trip right.</figcaption></figure>
+  </div>
+</section>
+
+<section id="know">
+  <h2>Good to know</h2>
+  <ul class="balls rings">
+    <li><h3>It only reads</h3><p>Berry never adds, moves or removes anything in a calendar.</p></li>
+    <li><h3>It stays on this phone</h3><p>The kids' week, the holidays, the school dates and what you marked done are kept on the iPhone. Your partner's phone does not see them.</p></li>
+    <li><h3>One question goes out</h3><p>For the school holidays Berry asks openholidaysapi.org, a public list, for Flanders and a stretch of time. Nothing about you goes along. Switch it off under Set up, school holidays.</p></li>
+    <li><h3>Seven days</h3><p>With a free Apple account the app has to be installed again every week. Your data stays.</p></li>
+  </ul>
+  <div class="part">
+    <h3>Not tried yet</h3>
+    <p>Everything in this manual was run in the simulator, with the example data. The school calendar was read from two made-up examples, one in text and one as a scan; real ones differ, so try yours. The dials and the list under the sun were turned, tapped and thrown by a test, which cannot say how they feel under a thumb. Right after Berry is installed from the Mac a widget can take no taps at all; restarting the phone once brought them back. The face for the stand was not seen in StandBy itself, because the simulator has none. The light is worked out for Flanders, so far from there the sky is off. Not tried at all: the Lock Screen widgets, touch on the open Duo, the Duo's outer display, VoiceOver, and the phone's own model.</p>
+  </div>
+</section>
+
+</main>
+</div>
+
+<script>
+// The sun sits on the chapter you are reading.
+(function () {
+  var links = Array.prototype.slice.call(document.querySelectorAll('nav a'));
+  var sun = document.querySelector('.sun');
+  var sections = links.map(function (a) { return document.getElementById(a.getAttribute('href').slice(1)); });
+  var current = -1;
+  function put(k) {
+    if (k === current || k < 0) return;
+    current = k;
+    links.forEach(function (a, i) { if (i === k) a.setAttribute('aria-current', 'true'); else a.removeAttribute('aria-current'); });
+    var li = links[k].parentNode;
+    sun.style.transform = 'translateY(' + (li.offsetTop + 8.5) + 'px)';
+  }
+  function read() {
+    var line = window.innerHeight * 0.3, k = 0;
+    sections.forEach(function (s, i) { if (s && s.getBoundingClientRect().top <= line) k = i; });
+    put(k);
+  }
+  window.addEventListener('scroll', read, { passive: true });
+  window.addEventListener('resize', function () { current = -1; read(); });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { current = -1; read(); });
+  read();
+})();
+</script>
+</body>
+</html>

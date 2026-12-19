@@ -1,0 +1,31 @@
+/* The basics of Jos's design system. Values come from joskedemax.com. */
+:root {
+  /* the sky, from morning to last light */
+  --morning: #f5ab3f; --amber: #ef832f; --puffin: #e95c20; --ember: #d9472b; --last-light: #bf3a30;
+  --sun: #fff6df; --night-ink: #15120f;
+  /* quiet */
+  --panel: #e4e6e3; --ink: #14171a; --muted: #555c60; --line: rgba(20, 23, 26, 0.2);
+  --live: #d44d12; --live-small: #b03d0a; --dot: #e95c20;
+  /* letters */
+  --display: "Bricolage Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "DM Mono", ui-monospace, "SF Mono", Menlo, monospace;
+  --loud: clamp(4rem, 16vw, 10.5rem); --title: clamp(1.9rem, 4.6vw, 3.25rem); --text: 1.0625rem; --label: 0.75rem;
+  /* space */
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 20px; --s5: 32px; --s6: 56px; --s7: 96px;
+  --gutter: clamp(20px, 5vw, 56px); --clear: max(var(--gutter), 48px);
+  /* corners */
+  --corner-picture: 3px; --corner-card: 34px; --corner-touch: 999px;
+  /* movement: everything on a string swings like the light switch (stiffness, damping) */
+  --swing-down: 260 9; --swing-side: 120 4;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --panel: #121416; --ink: #e8eae7; --muted: #8d9498; --line: rgba(232, 234, 231, 0.2);
+    --live: #f06f35; --live-small: #f06f35; --dot: #f06f35; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --panel: #121416; --ink: #e8eae7; --muted: #8d9498; --line: rgba(232, 234, 231, 0.2);
+  --live: #f06f35; --live-small: #f06f35; --dot: #f06f35; color-scheme: dark;
+}
