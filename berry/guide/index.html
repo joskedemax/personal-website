@@ -175,7 +175,7 @@ pre { margin: 4px 0; font: 400 13px/1.7 var(--mono); color: var(--ink); white-sp
 <a class="home" href="../../" aria-label="Jos, home"><span class="home-hang"><span class="home-word">Jos</span></span></a>
 
 <header>
-  <p class="label">User manual · version 0.10 · 18 December 2026</p>
+  <p class="label">User manual · version 0.12 · 19 December 2026</p>
   <h1>Berry</h1>
   <p class="say">What still needs arranging, hung on the day to do it.</p>
   <p>Berry reads the calendars on your iPhone. It finds your work trips and holds them against the family's plans and the kids' week. It also thinks of what comes before an event: a present, a babysitter, a bag to pack. Each of those hangs as a berry on a string. You pull it off when it is done.</p>
@@ -244,7 +244,7 @@ open FamilyRadar.xcodeproj</pre></li>
     <li><h3>Set up, for family</h3>
       <p>Tick the calendars with the family's plans. One calendar may be ticked for both. A work dinner in the evening can then get a babysitter berry; throw it aside when it is wrong.</p></li>
     <li><h3>Partner</h3>
-      <p>The name Berry uses in its words: <em>Tell Dorien about Client visit Berlin</em>.</p></li>
+      <p>The name Berry uses in its words: <em>Tell Dorien about Client visit Berlin</em>. Last under Set up stands <em>WhatsApp number</em>: write your partner's there, with the country in front (+32…), and a draft opens in the chat with them. A number that starts with one 0 is taken to be Belgian.</p></li>
     <li><h3>Kids</h3>
       <p>Enter each weekly thing of the kids once, with when it ends and who picks up.</p></li>
     <li><h3>School</h3>
@@ -277,6 +277,8 @@ open FamilyRadar.xcodeproj</pre></li>
     <dl class="facts">
       <dt>Pull it down, or tap it</dt>
       <dd>Done. It becomes a ring and says what holds now: <em>Dorien knows about Client visit Berlin</em>.</dd>
+      <dt>Tap its words</dt>
+      <dd>It opens. See <em>A berry, opened</em> below.</dd>
       <dt>Throw it sideways</dt>
       <dd>Not needed. Also a ring, with other words: <em>No present needed</em>.</dd>
       <dt>Pull or tap the ring</dt>
@@ -289,8 +291,10 @@ open FamilyRadar.xcodeproj</pre></li>
     <h3>A list</h3>
     <p>More than two on one moment hang under each other on one cord from the sun. Each has its name and its date beside it, so you read them all at once.</p>
     <dl class="facts">
-      <dt>Tap a row</dt>
-      <dd>Done. The berry becomes a ring, and the row says what holds now, with <em>Undo</em>. Tap it again to take it back.</dd>
+      <dt>Tap a berry</dt>
+      <dd>Done. The berry becomes a ring, and the row says what holds now, with <em>Undo</em>. Tap the row to take it back.</dd>
+      <dt>Tap its words</dt>
+      <dd>It opens.</dd>
       <dt>Throw a row sideways</dt>
       <dd>Not needed.</dd>
       <dt>Move it up or down</dt>
@@ -303,6 +307,44 @@ open FamilyRadar.xcodeproj</pre></li>
     <figure><img src="list.jpg" width="478" height="1040" alt="Today's list in an orange sky, just after a tap on the first row. That row is a ring now and says Dorien knows about Client visit Berlin, Undo. Four berries hang under it: Plan Spring break, Are the ID cards still valid, A babysitter, Christmas presents."><figcaption>After a tap on the first row.</figcaption></figure>
     <figure><img src="thrown.jpg" width="478" height="1040" alt="The sky is orange after a touch. The third row of today's list is a ring with the words No cards needed and Undo."><figcaption>Thrown aside. The ring says what holds, with undo.</figcaption></figure>
     <figure><img src="ring.jpg" width="478" height="1040" alt="Today, later. Four berries in the list, and last a ring with the words Dorien knows about Client visit Berlin, you leave on 27 December."><figcaption>Later that day. The ring is still there, last in the list, and says what was done.</figcaption></figure>
+  </div>
+
+  <div class="part">
+    <h3>A berry, opened</h3>
+    <p>Tap the words of a berry and it stands in place of the string, with what you can do with it. Nothing goes out by itself: the other app opens with the words ready, and you send them.</p>
+    <dl class="facts">
+      <dt>Ask Claude</dt>
+      <dd>On everything there is something to work out: a holiday to plan, a present, a babysitter, the ID cards, a clash. Claude opens on a new chat with a question in the box. The question holds the berry, what you want, today's date, your partner's name and the kids' names, what is planned in the coming days, and what else still hangs. It is on the clipboard too, to paste when the box stays empty.</dd>
+      <dt>Write to Dorien</dt>
+      <dd>On a trip to tell about and on what a trip runs into. WhatsApp opens with a few words ready: when you are away and what it clashes with. With their number under Set up it opens in the chat with them; without one WhatsApp asks which chat. Without WhatsApp the words go to the share sheet.</dd>
+      <dt>Done, Not needed</dt>
+      <dd>The same as a tap on the berry and a throw aside. You are back on the string, and the berry is a ring.</dd>
+      <dt>Back to the string</dt>
+      <dd>Nothing changes.</dd>
+    </dl>
+    <p>The words for your partner are in Dutch when the iPhone knows Dutch, and in English when it does not. The question for Claude is in English.</p>
+  </div>
+  <div class="shots">
+    <figure><img src="open-tell.jpg" width="478" height="1040" alt="Today, with one berry opened in place of the string. Back to the string. Tell Dorien about Client visit Berlin, you leave on 29 December. Under it a ball with Write to Dorien, a draft in WhatsApp, you send it. Then two rings: Done, Dorien knows about Client visit Berlin, and Not needed, nothing to tell."><figcaption>A trip to tell about: a draft for Dorien.</figcaption></figure>
+    <figure><img src="open-plan.jpg" width="478" height="1040" alt="Plan Spring break, it starts on 12 February, opened. A ball with Ask Claude, the question is ready, you send it. Then two rings: Done, Spring break is planned, and Not needed, staying home."><figcaption>Something to work out: a question for Claude.</figcaption></figure>
+  </div>
+
+  <div class="part">
+    <h3>A full day</h3>
+    <p>What is planned stands under the day, as much as fits above the string. When there is more, the last line counts the rest, with a bead before it: <em>And 5 more</em>.</p>
+    <dl class="facts">
+      <dt>Tap <em>And 5 more</em></dt>
+      <dd>Everything planned on that day, as a list in place of the string, in the order of the day. Move it up when it is longer than the screen. A trip, a holiday or a kids' thing opens from here too.</dd>
+      <dt>Tap <em>Back to the string</em></dt>
+      <dd>The string and its berries are back. Turning the ring does the same.</dd>
+      <dt>On the open Duo</dt>
+      <dd>The planned things stand in two columns, so four fit before anything is counted. The opened list has two columns too.</dd>
+    </dl>
+  </div>
+  <div class="shots">
+    <figure><img src="full.jpg" width="478" height="1040" alt="Today with seven things planned. Under the day stand Swimming, 9:00, and Groceries, 10:00, then a bead and the words And 5 more. Below that the string and today's berries."><figcaption>Seven things on one day. Two fit; the rest is a word to tap.</figcaption></figure>
+    <figure><img src="full-all.jpg" width="478" height="1040" alt="The same day after a tap on And 5 more. At the top a bead and the words Back to the string. Under it all seven, each with its time: Swimming, Groceries, Birthday party at the neighbours, Coffee with the grandparents, Sam basketball, Dinner with friends, Football on television."><figcaption>All seven, in place of the string.</figcaption></figure>
+    <figure class="wide"><img src="duo-full.jpg" width="1200" height="844" alt="The same day on the open Duo. Two columns under the day: Swimming and Groceries on the left, Birthday party at the neighbours and the words And 4 more on the right. The string runs across below."><figcaption>The open Duo: two columns, then the count.</figcaption></figure>
   </div>
 
   <div class="part">
@@ -471,7 +513,7 @@ open FamilyRadar.xcodeproj</pre></li>
   <h2>Thinks ahead</h2>
   <p>Fifteen rules read the titles in your family calendars and in the school's dates, in English and Dutch, and hang what somebody has to think of. Each rule can be switched off in Set up. Throw the berries of one rule aside three times in a row and it goes quiet by itself.</p>
   <div class="shots">
-    <figure><img src="setup.jpg" width="478" height="1040" alt="Set up: a string with Dorien, 1 for work, 1 for family, 9 trip words, Flanders, School calendar, 15 rules, Reminds you, 21 days."><figcaption>Set up.</figcaption></figure>
+    <figure><img src="setup.jpg" width="478" height="1040" alt="Set up: a string with Dorien, 1 for work, 1 for family, 9 trip words, Flanders, School calendar, 15 rules, Reminds you, 21 days, WhatsApp number."><figcaption>Set up.</figcaption></figure>
     <figure><img src="rules.jpg" width="478" height="1040" alt="Set up with the sun on 15 rules. Below it the rules as ticks: Presents, Kids' birthdays, Babysitter, Days without school, Bags, Shows and matches, Tell school, Guests."><figcaption>The rules, each on or off.</figcaption></figure>
   </div>
 
@@ -664,10 +706,12 @@ open FamilyRadar.xcodeproj</pre></li>
     <li><h3>It only reads</h3><p>Berry never adds, moves or removes anything in a calendar.</p></li>
     <li><h3>It stays on this phone</h3><p>The kids' week, the holidays, the school dates and what you marked done are kept on the iPhone. Your partner's phone does not see them.</p></li>
     <li><h3>One question goes out</h3><p>For the school holidays Berry asks openholidaysapi.org, a public list, for Flanders and a stretch of time. Nothing about you goes along. Switch it off under Set up, school holidays.</p></li>
+    <li><h3>What you send yourself</h3><p><em>Ask Claude</em> hands the question to Claude, with the names and plans it holds. <em>Write to Dorien</em> hands the draft to WhatsApp. Both happen on your tap, and you read the words before they are sent. Berry gets no answer back: what Claude says stays in Claude.</p></li>
     <li><h3>Seven days</h3><p>With a free Apple account the app has to be installed again every week. Your data stays.</p></li>
   </ul>
   <div class="part">
     <h3>Not tried yet</h3>
+    <p>The opened berry was tapped by a test in the simulator, and its words were read there. The simulator has no Claude and no WhatsApp. On an iPhone both worked on 19 December 2026: the question arrived in Claude and the draft in WhatsApp.</p>
     <p>Everything in this manual was run in the simulator, with the example data. The school calendar was read from two made-up examples, one in text and one as a scan; real ones differ, so try yours. The dials and the list under the sun were turned, tapped and thrown by a test, which cannot say how they feel under a thumb. Right after Berry is installed from the Mac a widget can take no taps at all; restarting the phone once brought them back. The face for the stand was not seen in StandBy itself, because the simulator has none. The light is worked out for Flanders, so far from there the sky is off. Not tried at all: the Lock Screen widgets, touch on the open Duo, the Duo's outer display, VoiceOver, and the phone's own model.</p>
   </div>
 </section>
