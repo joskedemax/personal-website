@@ -55,6 +55,13 @@ img { display: block; max-width: 100%; height: auto; }
 /* ---------- the app itself: the radar of Berry, measures as in the app ---------- */
 .radar { --g: calc(20px + env(safe-area-inset-left)); position: relative; min-height: 100vh; min-height: 100svh; display: grid; grid-template-rows: auto 1fr auto; overflow: clip; transition: color 0.25s; }
 @media (min-width: 600px) { .radar { --g: calc(56px + env(safe-area-inset-left)); } }
+/* On a phone the radar is one full screen, as in the app. On a wide screen that would leave the day far above its string, so there it is only as high as what is in it. */
+@media (min-width: 800px) {
+  .radar { min-height: 0; }
+  /* What is planned lies side by side, so the string stays where it is from day to day. */
+  .planned, .planned.many, .radar[data-size] .planned { grid-auto-flow: column; grid-auto-columns: minmax(0, max-content); justify-content: start; align-items: start; column-gap: var(--s6); min-height: 87px; }
+  .planned li { min-width: 0; } .planned .label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
 .top { display: flex; align-items: flex-start; gap: var(--s2); padding: var(--s4) 0 0 var(--g); }
 .day { flex: 1; min-width: 0; padding-top: var(--s2); }
 .day .move { display: grid; gap: var(--s2); will-change: transform, opacity; }
