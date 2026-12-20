@@ -175,7 +175,7 @@ pre { margin: 4px 0; font: 400 13px/1.7 var(--mono); color: var(--ink); white-sp
 <a class="home" href="../../" aria-label="Jos, home"><span class="home-hang"><span class="home-word">Jos</span></span></a>
 
 <header>
-  <p class="label">User manual · version 0.12 · 19 December 2026</p>
+  <p class="label">User manual · version 0.18 · 20 December 2026</p>
   <h1>Berry</h1>
   <p class="say">What still needs arranging, hung on the day to do it.</p>
   <p>Berry reads the calendars on your iPhone. It finds your work trips and holds them against the family's plans and the kids' week. It also thinks of what comes before an event: a present, a babysitter, a bag to pack. Each of those hangs as a berry on a string. You pull it off when it is done.</p>
@@ -194,6 +194,7 @@ pre { margin: 4px 0; font: 400 13px/1.7 var(--mono); color: var(--ink); white-sp
     <li><a href="#kids">Kids</a></li>
     <li><a href="#holidays">Holidays</a></li>
     <li><a href="#school">School</a></li>
+    <li><a href="#yours">Yours to pick</a></li>
     <li><a href="#thinks">Thinks ahead</a></li>
     <li><a href="#reminders">Reminders, widget</a></li>
     <li><a href="#light">Light and sky</a></li>
@@ -206,7 +207,7 @@ pre { margin: 4px 0; font: 400 13px/1.7 var(--mono); color: var(--ink); white-sp
 
 <section id="build">
   <h2>Build it</h2>
-  <p>Berry is not in the App Store. You put it on your own iPhone from a Mac, from the code. It was made for one family in Flanders: the school holidays are the Flemish ones, and the rules read titles in Dutch and English.</p>
+  <p>Berry is not in the App Store yet. You put it on your own iPhone from a Mac, from the code. It began with one family in Flanders, so the rules read titles in Dutch and English. The school holidays are those of the country and place you pick, and so are the assistant and the messaging app.</p>
   <ol class="steps">
     <li><h3>What you need</h3>
       <p>A Mac with Xcode 15 or newer. An iPhone with iOS 17 or newer, and its cable. An Apple account; a free one works.</p></li>
@@ -234,19 +235,50 @@ open FamilyRadar.xcodeproj</pre></li>
 <section id="start">
   <h2>Start</h2>
   <p>The first time Berry opens.</p>
+  <div class="part">
+    <h3>The first questions</h3>
+    <p>The first time Berry opens, the string holds six questions. Each one opens like a berry: turn the dial to an answer and pull the cord. Answered, it is a ring that says what you picked. After the last one the day hangs there.</p>
+    <div class="shots">
+      <figure><img src="start.jpg" width="478" height="1040" alt="The first screen. Berry, Start, a few things first, then it runs by itself. Under it a string going down with the sun on Your calendars and five balls: Who you plan with, How you write to them, Where questions go, School holidays, Reminders. Each has a line under it that says what it is for. At the bottom the word Later."><figcaption>Six questions on the string.</figcaption></figure>
+      <figure><img src="start-dial.jpg" width="478" height="1040" alt="An amber screen: Where questions go, an assistant gets what Berry knows. The large dial has eight names on its ring: Claude over the cord, then ChatGPT, Gemini, Copilot, Perplexity, Grok, Le Chat and Another one. Beside the sun on the cord: Claude, question ready, you send it."><figcaption>One question, opened. The same dial and cord as a berry.</figcaption></figure>
+      <figure><img src="start-which.jpg" width="478" height="1040" alt="After Let Berry read. Under Your calendars two lists of rings to tick: Where your work trips are, with Work, Family and Birthdays, and Where the family's plans are, with the same three. Then the word Done."><figcaption>Some ask one thing more: which calendars, a name, where you live.</figcaption></figure>
+      <figure><img src="start-rings.jpg" width="478" height="1040" alt="Start, one to go. Four rings: Your calendars, none picked yet. Who you plan with, just you. Where questions go, questions go to ChatGPT. School holidays, no school holidays. The sun is on the last one, Reminders."><figcaption>Planning alone here, so nobody to write to. One to go.</figcaption></figure>
+    </div>
+    <dl class="facts">
+      <dt>Your calendars</dt>
+      <dd><em>Let Berry read</em> and the phone asks once. Then tick the calendars with your work trips and the ones with the family's plans; one calendar may be ticked for both. Berry only reads. <em>Not now</em> leaves the string empty until you allow it under Set up.</dd>
+      <dt>Who you plan with</dt>
+      <dd><em>A partner</em>, and then their name: Berry uses it in its words. <em>Just me</em>: no berry asks you to tell anybody about a trip, and no draft is offered. A name written under Set up later turns that around.</dd>
+      <dt>How you write to them</dt>
+      <dd>The messaging app a draft opens in. Not asked when you plan alone.</dd>
+      <dt>Where questions go</dt>
+      <dd>The assistant that gets a question with what Berry knows.</dd>
+      <dt>School holidays</dt>
+      <dd><em>Pick where</em>: a country, then the place in it. <em>No school</em> leaves them out.</dd>
+      <dt>Reminders</dt>
+      <dd><em>Remind me</em> and the phone asks once. <em>Stay quiet</em> and Berry says nothing by itself.</dd>
+      <dt>Later</dt>
+      <dd>Under the questions. Berry starts with what is usual. Nothing was asked of the phone, so no calendar is read and no reminder comes until you say so under Set up.</dd>
+      <dt>Once more</dt>
+      <dd>At the bottom of Set up: <em>Ask the first questions again</em>. What you picked stays until you pick again.</dd>
+    </dl>
+  </div>
+  <p class="label">Beside the questions</p>
   <ol class="steps">
     <li><h3>Calendars on the iPhone</h3>
       <p>Berry has no sign-in of its own. It reads what the iPhone's Calendar has. Add your Google account under Settings, Apps, Calendar, Calendar Accounts, and leave Calendars on. A calendar somebody shares with you only arrives once it is ticked at calendar.google.com/calendar/syncselect.</p></li>
     <li><h3>Allow calendars and notifications</h3>
-      <p>Berry asks the first time it opens. It only reads. It never changes an event.</p></li>
+      <p>The phone asks when you say so: in the first questions, or under Set up. Berry no longer asks out of nothing when it opens. It only reads. It never changes an event.</p></li>
     <li><h3>Set up, for work</h3>
       <p>Tick the calendars that hold your trips.</p></li>
     <li><h3>Set up, for family</h3>
       <p>Tick the calendars with the family's plans. One calendar may be ticked for both. A work dinner in the evening can then get a babysitter berry; throw it aside when it is wrong.</p></li>
     <li><h3>Partner</h3>
-      <p>The name Berry uses in its words: <em>Tell Dorien about Client visit Berlin</em>. Last under Set up stands <em>WhatsApp number</em>: write your partner's there, with the country in front (+32…), and a draft opens in the chat with them. A number that starts with one 0 is taken to be Belgian.</p></li>
+      <p>The name Berry uses in its words: <em>Tell Dorien about Client visit Berlin</em>. Near the end of Set up stands <em>Their number</em>: write your partner's there, and a draft opens in the chat with them. A number that starts with one 0 is taken to be from the country you picked for the school holidays.</p></li>
+    <li><h3>Your apps</h3>
+      <p>The last two rows of Set up: the messaging app your words go by, and the assistant that gets your questions. Both are in <a href="#yours">Yours to pick</a>.</p></li>
     <li><h3>Kids</h3>
-      <p>Enter each weekly thing of the kids once, with when it ends and who picks up.</p></li>
+      <p>Add each child, then their hobbies, with when each ends and who picks up.</p></li>
     <li><h3>School</h3>
       <p>The school holidays are there already. For the school's own days, pick its calendar as a PDF under Set up, School calendar.</p></li>
   </ol>
@@ -311,22 +343,30 @@ open FamilyRadar.xcodeproj</pre></li>
 
   <div class="part">
     <h3>A berry, opened</h3>
-    <p>Tap the words of a berry and it stands in place of the string, with what you can do with it. Nothing goes out by itself: the other app opens with the words ready, and you send them.</p>
+    <p>Tap the words of a berry and the screen is its own, in the color of the sky. Its words stand on top. Under them is a large dial, and a cord is tied to it with the sun at its end. Nothing goes out by itself: the other app opens with the words ready, and you send them.</p>
     <dl class="facts">
+      <dt>Turn the dial</dt>
+      <dd>Slide a finger anywhere on the screen and the dial turns with it. The outer scale goes as far as your finger does; the ring with the names goes almost twice as far, so the next choice is a short slide away. Let go while it moves and it runs on to the choice it was heading for. The name over the cord is what the cord does: it is the heavy one on the ring, and it stands beside the sun in large words. A tap on the dial is one click on. Every choice has its own hour of the sunset, so the sky turns with the dial.</dd>
+      <dt>Pull the cord</dt>
+      <dd>It does what stands over it. A tap on the sun does the same.</dd>
       <dt>Ask Claude</dt>
-      <dd>On everything there is something to work out: a holiday to plan, a present, a babysitter, the ID cards, a clash. Claude opens on a new chat with a question in the box. The question holds the berry, what you want, today's date, your partner's name and the kids' names, what is planned in the coming days, and what else still hangs. It is on the clipboard too, to paste when the box stays empty.</dd>
+      <dd>On everything there is something to work out: a holiday to plan, a present, a babysitter, the ID cards, a clash. The sun goes up the cord into the middle of the dial and grows there. Then it shoots to the right edge, takes hold, and pulls across the screen, large and soft by now, and behind it Claude comes in on a new chat with a question in the box. The question holds the berry, what you want, today's date, the country you live in, your partner's name and the kids' names, what is planned in the coming days, and what else still hangs. It is on the clipboard too, to paste when the box stays empty. With another assistant picked under Set up the name on the dial is that one, and it opens on a new chat with the question copied for you to paste.</dd>
       <dt>Write to Dorien</dt>
-      <dd>On a trip to tell about and on what a trip runs into. WhatsApp opens with a few words ready: when you are away and what it clashes with. With their number under Set up it opens in the chat with them; without one WhatsApp asks which chat. Without WhatsApp the words go to the share sheet.</dd>
+      <dd>On a trip to tell about and on what a trip runs into. The sun goes out the same way, and WhatsApp opens with a few words ready: when you are away and what it clashes with. With their number under Set up it opens in the chat with them; without one WhatsApp asks which chat. Without WhatsApp the sun draws back and the words go to the share sheet. With Messages or Telegram picked under Set up the draft opens there.</dd>
+      <dt>Coming back</dt>
+      <dd>The sun draws in again, to the sun on the string. The berry still hangs: say it is done when it is.</dd>
       <dt>Done, Not needed</dt>
-      <dd>The same as a tap on the berry and a throw aside. You are back on the string, and the berry is a ring.</dd>
-      <dt>Back to the string</dt>
-      <dd>Nothing changes.</dd>
+      <dd>Done: the sun goes into the dial and becomes a ring. Not needed: it is thrown aside. You are back on the string, and the berry is a ring.</dd>
+      <dt>Tap beside the dial</dt>
+      <dd>It is put away. Nothing changes.</dd>
     </dl>
     <p>The words for your partner are in Dutch when the iPhone knows Dutch, and in English when it does not. The question for Claude is in English.</p>
   </div>
   <div class="shots">
-    <figure><img src="open-tell.jpg" width="478" height="1040" alt="Today, with one berry opened in place of the string. Back to the string. Tell Dorien about Client visit Berlin, you leave on 29 December. Under it a ball with Write to Dorien, a draft in WhatsApp, you send it. Then two rings: Done, Dorien knows about Client visit Berlin, and Not needed, nothing to tell."><figcaption>A trip to tell about: a draft for Dorien.</figcaption></figure>
-    <figure><img src="open-plan.jpg" width="478" height="1040" alt="Plan Spring break, it starts on 12 February, opened. A ball with Ask Claude, the question is ready, you send it. Then two rings: Done, Spring break is planned, and Not needed, staying home."><figcaption>Something to work out: a question for Claude.</figcaption></figure>
+    <figure><img src="open-tell.jpg" width="478" height="1040" alt="An orange screen. On top: Tell Dorien about Client visit Berlin, you leave on 30 December. Under it a large dial of fine rings that runs off the left edge. On one ring stand the names Write to Dorien, Done and Not needed in capitals; Write to Dorien is at the bottom, heavier than the others. There a cord is tied to the ring with a small knot. It hangs down to a pale sun, and beside the sun stand the words Write to Dorien, a draft in WhatsApp, you send it."><figcaption>A trip to tell about: a draft for Dorien over the cord.</figcaption></figure>
+    <figure><img src="open-plan.jpg" width="478" height="1040" alt="A lighter, amber screen. Plan Spring break, it starts on 13 February. The dial has Ask Claude over the cord, and beside the sun: Ask Claude, the question is ready, you send it."><figcaption>Something to work out: a question for Claude. Another choice, another sky.</figcaption></figure>
+    <figure><img src="open-out.jpg" width="478" height="1040" alt="The same amber screen a moment after a pull on the cord. A pale, soft shape as tall as the screen is halfway across from the right, and everything to the right of it is pale too. A strip of the amber screen is left on the left."><figcaption>On the way out: the sun, grown large, pulls across and Claude comes in behind it.</figcaption></figure>
+    <figure class="wide"><img src="duo-open.jpg" width="1200" height="844" alt="The open Duo in orange. The whole dial stands on the left with its cord and sun under it, the words of the berry on the right."><figcaption>The open Duo: the whole dial, the words beside it.</figcaption></figure>
   </div>
 
   <div class="part">
@@ -410,55 +450,70 @@ open FamilyRadar.xcodeproj</pre></li>
 
 <section id="kids">
   <h2>Kids</h2>
-  <p>The kids' week: every thing that comes back each week, and who does it.</p>
+  <p>The kids' week, one child at a time: what comes back each week, and who does it.</p>
   <div class="shots">
-    <figure><img src="kids.jpg" width="478" height="1040" alt="The kids' week. Sam gymnastics, Monday 12:00, yours, with the sun on it and the word Edit at the right. Below it Sam basketball, Thursday 16:45 to 18:00, yours, and Noor drawing class, Friday 15:20 to 17:00, Dorien, you pick up. A button: Add one."><figcaption>The week. Every thing says its day and hours. The one the sun is on says Edit.</figcaption></figure>
-    <figure><img src="kid.jpg" width="478" height="1040" alt="One weekly thing, opened. A string with Sam, basketball, Thursday, 16:45, 18:00 ends, You, You pick up, Stops. The sun is on the end time, and right under that row two dials set the hour, 18, and the minutes, 00. Under each dial stand a minus, its name and a plus. Then a button No end time. The rows after it, You, You pick up and Stops, have moved down."><figcaption>One thing. The dials hang under the row they set.</figcaption></figure>
-    <figure><img src="kid-new.jpg" width="478" height="1040" alt="A new thing. The first row says Sam. The sun is on the second row, What, with the cursor in it and the keyboard up. Under the row two words to tap: basketball and gymnastics."><figcaption>A new one. You write in the row; words you used before are one tap away.</figcaption></figure>
+    <figure><img src="kids.jpg" width="478" height="1040" alt="Kids. A string across with the sun on Sam, a ball for Noor and a ring that says Add. Under it: 2 a week, you bring 2, you pick up 2. Then Sam's week on a string going down: Monday, Tuesday and Wednesday as specks, gymnastics, Thursday 12:00, you bring, Friday and Saturday as specks, basketball, Sunday 16:45 to 18:00, you bring. A button: Add a hobby."><figcaption>One child's week. A speck is a free day.</figcaption></figure>
+    <figure><img src="kid.jpg" width="478" height="1040" alt="Basketball, opened where it hangs in the week, with the sun on it. Large: 16:45 to 18:00. Under it a line of hours from 16 to 20 with a thick stretch between two balls. Then words to tap: For, Sam or Noor. Day, Monday to Sunday, Sunday marked. Brings: You, Dorien, Someone else. Picks up: the same. In school holidays: Stops or Goes on. Last: Done, No end time, Take away."><figcaption>A hobby, opened where it hangs. Everything is in sight at once.</figcaption></figure>
+    <figure><img src="kid-new.jpg" width="478" height="1040" alt="A third child. The string across has Sam, Noor, the sun on Mila, and the ring Add. Under it: an empty week, seven specks from Monday to Sunday, and the button Add a hobby."><figcaption>A new child. The week is empty until a hobby is added.</figcaption></figure>
   </div>
   <dl class="facts">
+    <dt>The children</dt>
+    <dd>Each is a bead on the string at the top. Tap a name and the week under it is theirs. Tap the name the sun is on to change it, or to take the child away: what was theirs alone goes with them, what they shared stays with the others. Berry learns the kids' names from here, for the rules about birthdays and babysitters.</dd>
+    <dt>Add</dt>
+    <dd>The ring at the end of that string. Write the name, then <em>Done</em>.</dd>
     <dt>The week</dt>
-    <dd>Every thing says its day, its hours and who does it, also the ones the sun is not on. A full ball is yours, to bring or to pick up. Tap a thing and the sun goes there, with the word <em>Edit</em>. Tap it again and it opens.</dd>
-    <dt>Add one</dt>
-    <dd>Makes a new thing and opens it with the keyboard up on <em>Who</em>.</dd>
-    <dt>A row</dt>
-    <dd>Tap one and what sets it opens right under it: a wheel, two dials, a switch. The rows after it make room. Tap the row again and it closes.</dd>
-    <dt>A dial</dt>
-    <dd>Turn it with a finger anywhere on it. Every step is a click of the same size, also on a dial with seventy of them. Or tap a side for one step: left is one less, right is one more, with a minus and a plus to mark them. The number you see when you let go is the number you get.</dd>
-    <dt>Who, what</dt>
-    <dd>The child's name and the thing, written in the row itself. Names you used before stand under it, and a tap writes one. Return goes on to the next row. The row you write in stays above the keyboard. Berry learns the kids' names from here, for the rules about birthdays and babysitters.</dd>
-    <dt>Day, starts</dt>
-    <dd>The weekday, and the hour and minutes on two dials. Hours run from 6 to 22, minutes per five.</dd>
-    <dt>Ends</dt>
-    <dd>The same two dials. Until you turn one, there is no end time. <em>No end time</em> takes it away again.</dd>
-    <dt>Does it</dt>
-    <dd>Who brings: You, Dorien or Other.</dd>
-    <dt>Picks up</dt>
-    <dd>You, Dorien or Other. It starts as the one who does it.</dd>
-    <dt>In holidays</dt>
-    <dd><em>Stops</em> or <em>Goes on</em>. A thing that stops does not show during a holiday in your list.</dd>
+    <dd>Monday to Sunday on one string. A speck is a free day. A full ball is a hobby with something in it for you, to bring or to pick up; a ring is one that others do. Above it stands the count: how many a week, how many you bring, how many you pick up.</dd>
+    <dt>Add a hobby</dt>
+    <dd>Tap a free day and a hobby starts there, from 16:00 to 17:00, with the keyboard up for its name. The button under the week does the same on the first free day.</dd>
+    <dt>A hobby</dt>
+    <dd>Tap it and it opens where it hangs, with everything in sight: nothing opens in a second step. The name is written in the first line, and stays above the keyboard.</dd>
+    <dt>From when to when</dt>
+    <dd>A stretch on a line of hours, with a ball at each end. Drag an end to move it, or the stretch itself to move both. It goes per five minutes, and the line slides on when you reach its edge. The hours stand large above it.</dd>
+    <dt>No end time</dt>
+    <dd>Takes the end away. A ring stands where it was; drag the ring and there is an end again.</dd>
+    <dt>For</dt>
+    <dd>With more than one child: whose it is. Tap a second name for a hobby they share.</dd>
+    <dt>Day</dt>
+    <dd>Monday to Sunday, one tap.</dd>
+    <dt>Brings, picks up</dt>
+    <dd>You, Dorien or someone else, each on its own line.</dd>
+    <dt>In school holidays</dt>
+    <dd><em>Stops</em> or <em>Goes on</em>. A hobby that stops does not show during a holiday in your list.</dd>
     <dt>Done</dt>
-    <dd>Back to the week. Each change counts at once, so the cord at the top does the same. A new thing you leave without a name is not kept.</dd>
-    <dt>Remove</dt>
-    <dd>Under Done. Takes the thing out of the week.</dd>
+    <dd>Closes it. Each change counts at once. A new hobby you leave without a name is not kept.</dd>
+    <dt>Take away</dt>
+    <dd>Takes the hobby out of the week.</dd>
   </dl>
   <p>What Berry does with it: every thing shows on the radar's days, with its times, who goes and who picks up. When bringing is yours you get a reminder 45 minutes before the start. When picking up is yours you get one half an hour before the end, and it is a bead in the widget. When you are away on a trip a berry asks who does it.</p>
 </section>
 
 <section id="holidays">
   <h2>Holidays</h2>
-  <p>The holidays you plan: a school holiday you ticked, or your own time off. Berry tells you when to start planning one.</p>
+  <p>The year as a ring you turn: the school holidays, long things in your calendar, and your own plans. Berry tells you when to start planning one.</p>
   <div class="shots">
-    <figure><img src="hols.jpg" width="478" height="1040" alt="The list of holidays. Winter break, 23 Dec to 5 Jan, booked, with the sun on it and the word Edit at the right. Below it Spring break, 10 Feb to 16 Feb, plan now. Under School holidays four rings: Paasvakantie, Zomervakantie, Herfstvakantie, Kerstvakantie, each with its dates. A button: Add one."><figcaption>Your list, and the school holidays to pick from.</figcaption></figure>
-    <figure><img src="hol.jpg" width="478" height="1040" alt="Spring break, opened. A string with its name, 10 Feb 2027, 7 days, Open, 8 weeks, Notes. The sun is on the first day, and right under that row two dials set the day, 10, and the month, Feb, each with a minus and a plus under it. Below the string a button: Done."><figcaption>One holiday. The sun is on its first day.</figcaption></figure>
+    <figure><img src="hols.jpg" width="478" height="1040" alt="Holidays. A ring with the months inside it, from December round to November, and the word Today at the left. Thick stretches on the ring are school holidays. The sun stands at the top, on a short orange stretch in February. In the middle: 8 weeks. Under the ring: Spring break, 13 Feb to 19 Feb, in 8 weeks, in Carnival Holidays. Then the words Open, Decided, Booked, Home, with Open marked. Time to plan it. Dates and notes. No plan here."><figcaption>The year. The sun is on a plan that is still open.</figcaption></figure>
+    <figure><img src="hol.jpg" width="478" height="1040" alt="The ring turned on to spring. The sun at the top is hollow, on a thick stretch in April. In the middle: 14 weeks. Under it: Spring Holidays, 29 Mar to 11 Apr, in 14 weeks, school holiday, 14 days, nothing planned. A button: Plan this one."><figcaption>Turned on to a school holiday with nothing in it.</figcaption></figure>
+    <figure><img src="hol-dates.jpg" width="478" height="1040" alt="Spring break, opened. A string with its name, 10 Feb 2027, 7 days, Open, 8 weeks, Notes. The sun is on the first day, and right under that row two dials set the day, 10, and the month, Feb, each with a minus and a plus under it. Below the string a button: Done."><figcaption>Dates and notes: one plan, opened.</figcaption></figure>
   </div>
   <dl class="facts">
-    <dt>The list</dt>
-    <dd>Every holiday says its first and last day and its status. <em>Plan now</em> when planning should have started. A ring is settled: Booked or Home. Tap a holiday and the sun goes there, with the word <em>Edit</em>. Tap it again and it opens.</dd>
-    <dt>School holidays</dt>
-    <dd>The school holidays of the coming year that are not in your list. Tick one to plan it. See <a href="#school">School</a>.</dd>
-    <dt>In the calendar</dt>
-    <dd>All-day events of four days and longer in a family calendar. Tick one to add it as a holiday.</dd>
+    <dt>The ring</dt>
+    <dd>A year from today, with the clock. Today is where the ring begins, and the months stand inside. A thick stretch is a school holiday, a thin one a long thing in a family calendar: an all-day event of four days and longer. Your own plans lie on the ring too, in color while they are open.</dd>
+    <dt>Turning</dt>
+    <dd>Drag round the ring, or slide sideways through its middle. Let go and it rolls on a little and comes to rest on a holiday that is within a week. A tap brings the nearest one under the sun. The middle says how far away that is, in days or weeks.</dd>
+    <dt>What hangs on it</dt>
+    <dd>Every holiday has a berry on a stem. A large ball is a plan that is open, in color once planning should have started. A ring is a plan that is settled: Booked or Home. A small ball is a school holiday with no plan in it.</dd>
+    <dt>The sun</dt>
+    <dd>At the top; what is under it stands in words below the ring. It is full on a plan that still needs you, and hollow on everything else.</dd>
+    <dt>A plan</dt>
+    <dd>Its name, to write in right there. Its days, how far off it is, and the school holiday it lies in. Then <em>Open</em>, <em>Decided</em>, <em>Booked</em> or <em>Home</em>, one tap, and what Berry makes of it: <em>Time to plan it</em>, <em>Plan from</em> a date, or <em>Taken care of</em>. The day to start planning stands only there, in words; nothing on the ring marks it. The ring stays on the plan you are changing, also when you settle it or move its dates.</dd>
+    <dt>Plan this one</dt>
+    <dd>On a school holiday or a long thing in the calendar with nothing planned. It becomes a plan of yours, with those days. See <a href="#school">School</a> for where the school holidays come from.</dd>
+    <dt>Add one here</dt>
+    <dd>Where the ring has nothing: a week of holiday that starts on the day under the sun.</dd>
+    <dt>No plan here, take away</dt>
+    <dd>Removes the plan. Inside a school holiday the word is <em>No plan here</em>, and that holiday stays on the ring. On days of your own it is <em>Take away</em>.</dd>
+    <dt>Dates and notes</dt>
+    <dd>Opens the plan as a string of rows, for what the ring does not set.</dd>
     <dt>Starts, long</dt>
     <dd>Day and month on two dials. The year picks itself: the next time that date comes. Then the number of days, up to 70.</dd>
     <dt>Status</dt>
@@ -475,7 +530,8 @@ open FamilyRadar.xcodeproj</pre></li>
   <h2>School</h2>
   <p>Two things come from school: the holidays every school has, and the days of your own school.</p>
   <div class="shots">
-    <figure><img src="breaks.jpg" width="478" height="1040" alt="Set up with the sun on Flanders, school holidays. A switch School holidays, Flanders. Below it: Looked up 16 Dec, then Kerstvakantie 21 Dec to 3 Jan, Krokusvakantie 8 Feb to 14 Feb, Paasvakantie 29 Mar to 11 Apr."><figcaption>The school holidays Berry knows.</figcaption></figure>
+    <figure><img src="breaks.jpg" width="478" height="1040" alt="Set up with the sun on Flanders, school holidays. A switch School holidays, Known. Below it: Looked up 20 Dec, OpenHolidays, then Winter Holidays 21 Dec to 3 Jan, Carnival Holidays 8 Feb to 14 Feb, Spring Holidays 29 Mar to 11 Apr, Summer Holidays 1 Jul to 31 Aug, All Saints Holidays 1 Nov to 7 Nov."><figcaption>The school holidays Berry knows.</figcaption></figure>
+    <figure><img src="places.jpg" width="478" height="1040" alt="The same row after Somewhere else and Germany: a list of its states. The sun is on Baden-Württemberg with the word Pick at the right, then Bavaria, Berlin, Brandenburg, Bremen, Hamburg, Hesse."><figcaption>Somewhere else: a country, then the place in it.</figcaption></figure>
     <figure><img src="school.jpg" width="478" height="1040" alt="Set up with the sun on 13 school dates, school-scan.pdf. A button Read another, and the first dates: Instapdag nieuwe kleuters, Carnaval op school, Krokusvakantie."><figcaption>A school calendar, read from a scan.</figcaption></figure>
     <figure><img src="dates.jpg" width="478" height="1040" alt="The rest of the school dates as ticks: Pedagogische studiedag, Schoolfotograaf, Oudercontact, Zeeklassen, Paasvakantie, Facultatieve verlofdag, Hemelvaart, Schoolfeest, Schoolreis, Laatste schooldag. A button: Forget them."><figcaption>Every date it found. Tap one to leave it out.</figcaption></figure>
   </div>
@@ -483,13 +539,17 @@ open FamilyRadar.xcodeproj</pre></li>
     <h3>School holidays</h3>
     <dl class="facts">
       <dt>Berry finds them</dt>
-      <dd>Autumn, Christmas, carnival, Easter and summer, for Flanders. It looks them up online once a month. Without a connection it works them out from the rules they follow, and the two agree.</dd>
+      <dd>The school holidays of where you live. It looks them up online once a month, in the language of the iPhone. For Flanders it also works them out from the rules they follow, so they are there without a connection, and the two agree.</dd>
+      <dt>Somewhere else</dt>
+      <dd>Under Set up, school holidays: <em>Somewhere else</em> lists the countries the public list has holidays for, yours first. A tap brings the sun to one, a second tap picks it. Then come its places: states, regions or cantons, or the kinds of school where those have their own holidays, as in Belgium and the Netherlands. A country with one calendar for everybody is picked at once. Sixteen countries are in it now: Andorra, Austria, Belgium, Czechia, Estonia, France, Germany, Liechtenstein, Lithuania, Luxembourg, the Netherlands, Poland, Portugal, Slovakia, South Africa and Switzerland. For any other country, read the school's own calendar, below.</dd>
+      <dt>One holiday, several dates</dt>
+      <dd>Where a holiday starts on another day for older and younger children, Berry keeps the days all of them have off.</dd>
       <dt>They count at once</dt>
       <dd>Without being in your list: kids' things that stop are left out, a trip in one is a clash, and the summer asks about camp 16 weeks ahead.</dd>
       <dt>Tick one to plan it</dt>
       <dd>In Holidays. It then gets a status, a planning day and its berries.</dd>
       <dt>Set up, school holidays</dt>
-      <dd><em>Flanders</em> or <em>Off</em>, with the next five and where they came from: <em>Looked up 16 Dec</em> or <em>Worked out by rule</em>.</dd>
+      <dd><em>Known</em> or <em>Off</em>, with the next five and where they came from: <em>Looked up 20 Dec, OpenHolidays</em> or <em>Worked out by rule</em>.</dd>
     </dl>
   </div>
   <div class="part">
@@ -509,11 +569,45 @@ open FamilyRadar.xcodeproj</pre></li>
   </div>
 </section>
 
+<section id="yours">
+  <h2>Yours to pick</h2>
+  <p>Berry is not tied to one assistant or one messaging app. The last two rows of Set up say which ones it uses. What does not change: nothing goes out by itself.</p>
+  <div class="shots">
+    <figure><img src="asks.jpg" width="478" height="1040" alt="Set up with the sun on the last row, Claude, gets your questions. Under it a list: Claude, question ready, you send it. Then ChatGPT, Gemini, Copilot and Perplexity, each with question copied, you paste it, and Grok below."><figcaption>The assistant that gets your questions.</figcaption></figure>
+    <figure><img src="open-ask.jpg" width="478" height="1040" alt="An amber screen. Plan Spring break, it starts on 13 February. The dial has Ask ChatGPT over the cord, and beside the sun: Ask ChatGPT, the question is copied, you paste it."><figcaption>With ChatGPT picked, the dial says so.</figcaption></figure>
+  </div>
+  <div class="part">
+    <h3>The assistant</h3>
+    <dl class="facts">
+      <dt>Claude</dt>
+      <dd>Opens on a new chat with the question in the box. You send it.</dd>
+      <dt>ChatGPT, Gemini, Copilot, Perplexity, Grok, Le Chat</dt>
+      <dd>Opens on a new chat, in its app when the phone has it and in the browser when it does not. The question is copied: you paste it and send it. Their links can carry a question too, but none of their makers promise how, and some send it at once. So Berry leaves it out of the link.</dd>
+      <dt>Another one</dt>
+      <dd>The sun draws back and the phone asks which app gets the question. It is copied as well.</dd>
+    </dl>
+  </div>
+  <div class="part">
+    <h3>The messaging app</h3>
+    <dl class="facts">
+      <dt>WhatsApp</dt>
+      <dd>A draft in the chat with their number, or on the list of chats without one.</dd>
+      <dt>Messages</dt>
+      <dd>A new message to their number with the words in it.</dd>
+      <dt>Telegram</dt>
+      <dd>The words ready, and Telegram asks which chat. It has no chat by phone number.</dd>
+      <dt>Another one</dt>
+      <dd>The phone asks which app: Signal, Messenger, mail, anything that takes text.</dd>
+    </dl>
+    <p>When the app you picked is not on the phone, the sun draws back and the phone asks which app instead.</p>
+  </div>
+</section>
+
 <section id="thinks">
   <h2>Thinks ahead</h2>
   <p>Fifteen rules read the titles in your family calendars and in the school's dates, in English and Dutch, and hang what somebody has to think of. Each rule can be switched off in Set up. Throw the berries of one rule aside three times in a row and it goes quiet by itself.</p>
   <div class="shots">
-    <figure><img src="setup.jpg" width="478" height="1040" alt="Set up: a string with Dorien, 1 for work, 1 for family, 9 trip words, Flanders, School calendar, 15 rules, Reminds you, 21 days, WhatsApp number."><figcaption>Set up.</figcaption></figure>
+    <figure><img src="setup.jpg" width="478" height="1040" alt="Set up: a string with Dorien, 1 for work, 1 for family, 9 trip words, Flanders, School calendar, 15 rules, Reminds you, 21 days, Their number, WhatsApp, Claude."><figcaption>Set up.</figcaption></figure>
     <figure><img src="rules.jpg" width="478" height="1040" alt="Set up with the sun on 15 rules. Below it the rules as ticks: Presents, Kids' birthdays, Babysitter, Days without school, Bags, Shows and matches, Tell school, Guests."><figcaption>The rules, each on or off.</figcaption></figure>
   </div>
 
@@ -560,7 +654,7 @@ open FamilyRadar.xcodeproj</pre></li>
       <div class="line"><span class="when">15 October, every year</span><span>Do the winter coats fit?</span><span class="lead">14 days</span></div>
     </div>
     <div class="rule"><h3>Feast days</h3>
-      <div class="line"><span class="when">Sinterklaas, 6 December</span><span>Presents for Sinterklaas</span><span class="lead">21 days</span></div>
+      <div class="line"><span class="when">Sinterklaas, 6 December, in Belgium, the Netherlands and Luxembourg</span><span>Presents for Sinterklaas</span><span class="lead">21 days</span></div>
       <div class="line"><span class="when">Christmas, 25 December</span><span>Christmas presents</span><span class="lead">21 days</span></div>
     </div>
     <div class="rule"><h3>For Dorien</h3>
@@ -697,6 +791,9 @@ open FamilyRadar.xcodeproj</pre></li>
   <div class="shots">
     <figure class="wide"><img src="duo-radar.jpg" width="1200" height="844" alt="The radar on the open Duo: the string runs across the whole width, with today's list under the sun at the left."><figcaption>The radar, open.</figcaption></figure>
     <figure class="wide"><img src="duo-trip.jpg" width="1200" height="844" alt="Trips on the open Duo: the list on the left page, each trip with its days under it, Client visit Berlin opened on the right page."><figcaption>Trips: the list left, the trip right.</figcaption></figure>
+    <figure class="wide"><img src="duo-kids.jpg" width="1200" height="844" alt="Kids on the open Duo: the children and Sam's week on the left page with the sun on basketball, and basketball opened on the right page: 16:45 to 18:00, the stretch on its line of hours, and the words For, Day, Brings, Picks up and In school holidays."><figcaption>Kids: the week left, the hobby right.</figcaption></figure>
+    <figure class="wide"><img src="duo-hols.jpg" width="1200" height="844" alt="Holidays on the open Duo: the ring of the year fills the left page, larger than on a phone held tall, with the sun on Spring break. On the right page, level with the sun: Spring break, its days, Open, Decided, Booked, Home, Time to plan it, Dates and notes, No plan here."><figcaption>Holidays: the year left, what the sun is on right.</figcaption></figure>
+    <p>The ring has the left page to itself and is larger there. What the sun is on stands on the right page, its name level with the sun. <em>Dates and notes</em> opens the holiday on that same page; turn the ring to another holiday and it closes again.</p>
   </div>
 </section>
 
@@ -705,14 +802,16 @@ open FamilyRadar.xcodeproj</pre></li>
   <ul class="balls rings">
     <li><h3>It only reads</h3><p>Berry never adds, moves or removes anything in a calendar.</p></li>
     <li><h3>It stays on this phone</h3><p>The kids' week, the holidays, the school dates and what you marked done are kept on the iPhone. Your partner's phone does not see them.</p></li>
-    <li><h3>One question goes out</h3><p>For the school holidays Berry asks openholidaysapi.org, a public list, for Flanders and a stretch of time. Nothing about you goes along. Switch it off under Set up, school holidays.</p></li>
-    <li><h3>What you send yourself</h3><p><em>Ask Claude</em> hands the question to Claude, with the names and plans it holds. <em>Write to Dorien</em> hands the draft to WhatsApp. Both happen on your tap, and you read the words before they are sent. Berry gets no answer back: what Claude says stays in Claude.</p></li>
+    <li><h3>One question goes out</h3><p>For the school holidays Berry asks openholidaysapi.org, a public list, for your country and a stretch of time. The place in it is picked on the phone. Nothing about you goes along. Switch it off under Set up, school holidays.</p></li>
+    <li><h3>What you send yourself</h3><p><em>Ask Claude</em> hands the question to Claude, with the names and plans it holds. <em>Write to Dorien</em> hands the draft to WhatsApp. With other apps picked it is those. Both happen on your tap, and you read the words before they are sent. Berry gets no answer back: what the assistant says stays there.</p></li>
     <li><h3>Seven days</h3><p>With a free Apple account the app has to be installed again every week. Your data stays.</p></li>
   </ul>
   <div class="part">
     <h3>Not tried yet</h3>
-    <p>The opened berry was tapped by a test in the simulator, and its words were read there. The simulator has no Claude and no WhatsApp. On an iPhone both worked on 19 December 2026: the question arrived in Claude and the draft in WhatsApp.</p>
-    <p>Everything in this manual was run in the simulator, with the example data. The school calendar was read from two made-up examples, one in text and one as a scan; real ones differ, so try yours. The dials and the list under the sun were turned, tapped and thrown by a test, which cannot say how they feel under a thumb. Right after Berry is installed from the Mac a widget can take no taps at all; restarting the phone once brought them back. The face for the stand was not seen in StandBy itself, because the simulator has none. The light is worked out for Flanders, so far from there the sky is off. Not tried at all: the Lock Screen widgets, touch on the open Duo, the Duo's outer display, VoiceOver, and the phone's own model.</p>
+    <p>On an iPhone, on 20 December 2026: the first questions, the kids per child and the year as a ring were used, the dial of an opened berry turned with the thumb, and Claude and WhatsApp came in behind the pull of the sun with the question and the draft ready. On an open Duo that day the keyboard threw away the line being written, and the word that takes a holiday away stood under the edge of the page. Both are mended.</p>
+    <p>Since then every flow is gone through from start to end by tests that find each thing by what it says, on a phone held tall and on the open Duo, written with the keyboard on the screen. One command runs all of it, <code>tools/test.sh</code>. What the tests cover, and what they cannot see, is in <code>docs/testing.md</code>.</p>
+    <p>Seen in the simulator only: another assistant than Claude, another messaging app than WhatsApp, and school holidays by place. There a test picked Germany and then Bavaria, and the Bavarian holidays stood under the row a few seconds later. The region logic was held against what the public list answers for all sixteen countries. Not tried on any phone: ChatGPT, Gemini, Copilot, Perplexity, Grok and Le Chat opening from Berry, a draft landing in Messages, and a draft landing in Telegram. Telegram's link is one its makers do not document, so that one may turn out to do nothing; then the phone asks which app.</p>
+    <p>Everything in this manual was run in the simulator, with the example data. The school calendar was read from two made-up examples, one in text and one as a scan; real ones differ, so try yours. A test cannot say how a dial, the stretch of a hobby or the ring of the year feels under a thumb. Right after Berry is installed from the Mac a widget can take no taps at all; restarting the phone once brought them back. The face for the stand was not seen in StandBy itself, because the simulator has none. The light is worked out for Flanders, so far from there the sky is off. Not tried at all: the Lock Screen widgets, the Duo half open or turned, the Duo's outer display, VoiceOver, and the phone's own model.</p>
   </div>
 </section>
 
