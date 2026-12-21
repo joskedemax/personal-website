@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Berry user manual</title>
-<meta name="description" content="User manual for Berry, an iPhone app and widget: how to build it from the code, and what every screen does, with a picture of each.">
+<title>MindBerries user manual</title>
+<meta name="description" content="User manual for MindBerries, an iPhone app and widget: how to build it from the code, and what every screen does, with a picture of each.">
 <link rel="preload" href="../../assets/fonts/bricolage-grotesque-latin-opsz-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="icon" href="../../assets/img/icon.svg" type="image/svg+xml">
 <style>
@@ -175,12 +175,13 @@ pre { margin: 4px 0; font: 400 13px/1.7 var(--mono); color: var(--ink); white-sp
 <a class="home" href="../../" aria-label="Jos, home"><span class="home-hang"><span class="home-word">Jos</span></span></a>
 
 <header>
-  <p class="label">User manual · version 0.19 · 20 December 2026</p>
-  <h1>Berry</h1>
+  <p class="label">User manual · version 0.21 · 20 December 2026</p>
+  <h1>MindBerries</h1>
   <p class="say">What still needs arranging, hung on the day to do it.</p>
-  <p>Berry reads the calendars on your iPhone. It finds your work trips and holds them against the family's plans and the kids' week. It also thinks of what comes before an event: a present, a babysitter, a bag to pack. Each of those hangs as a berry on a string. You pull it off when it is done.</p>
+  <p>MindBerries reads the calendars on your iPhone. It finds your work trips and holds them against the family's plans and the kids' week. It also thinks of what comes before an event: a present, a babysitter, a bag to pack. Each of those hangs as a berry on a string. You pull it off when it is done.</p>
   <p class="label">The pictures use the example family: Alex, Sam and Noor, a client visit to Berlin. On your phone the names are yours.</p>
-  <p class="label"><a href="../">The story behind Berry</a> · <a href="../privacy/">Privacy</a> · <a href="../support/">Support</a></p>
+  <p class="label">Called Berry until 20 December 2026.</p>
+  <p class="label"><a href="../">The story behind MindBerries</a> · <a href="../privacy/">Privacy</a> · <a href="../support/">Support</a></p>
 </header>
 
 <nav aria-label="Chapters">
@@ -207,7 +208,7 @@ pre { margin: 4px 0; font: 400 13px/1.7 var(--mono); color: var(--ink); white-sp
 
 <section id="build">
   <h2>Build it</h2>
-  <p>Berry is not in the App Store yet. You put it on your own iPhone from a Mac, from the code. It began with one family in Flanders, so the rules read titles in Dutch and English. The school holidays are those of the country and place you pick, and so are the assistant and the messaging app.</p>
+  <p>MindBerries is not in the App Store yet. You put it on your own iPhone from a Mac, from the code. It began with one family in Flanders, so the rules read titles in Dutch and English. The school holidays are those of the country and place you pick, and so are the assistant and the messaging app.</p>
   <ol class="steps">
     <li><h3>What you need</h3>
       <p>A Mac with Xcode 15 or newer. An iPhone with iOS 17 or newer, and its cable. An Apple account; a free one works.</p></li>
@@ -234,46 +235,46 @@ open FamilyRadar.xcodeproj</pre></li>
 
 <section id="start">
   <h2>Start</h2>
-  <p>The first time Berry opens.</p>
+  <p>The first time MindBerries opens.</p>
   <div class="part">
     <h3>The first questions</h3>
-    <p>The first time Berry opens, the string holds six questions. Each one opens like a berry: turn the dial to an answer and pull the cord. Answered, it is a ring that says what you picked. After the last one the day hangs there.</p>
+    <p>The first time MindBerries opens, the string holds six questions. Each one opens like a berry: turn the dial to an answer and pull the cord. Answered, it is a ring that says what you picked. After the last one the day hangs there.</p>
     <div class="shots">
-      <figure><img src="start.jpg" width="478" height="1040" alt="The first screen. Berry, Start, a few things first, then it runs by itself. Under it a string going down with the sun on Your calendars and five balls: Who you plan with, How you write to them, Where questions go, School holidays, Reminders. Each has a line under it that says what it is for. At the bottom the word Later."><figcaption>Six questions on the string.</figcaption></figure>
-      <figure><img src="start-dial.jpg" width="478" height="1040" alt="An amber screen: Where questions go, an assistant gets what Berry knows. The large dial has eight names on its ring: Claude over the cord, then ChatGPT, Gemini, Copilot, Perplexity, Grok, Le Chat and Another one. Beside the sun on the cord: Claude, question ready, you send it."><figcaption>One question, opened. The same dial and cord as a berry.</figcaption></figure>
-      <figure><img src="start-which.jpg" width="478" height="1040" alt="After Let Berry read. Under Your calendars two lists of rings to tick: Where your work trips are, with Work, Family and Birthdays, and Where the family's plans are, with the same three. Then the word Done."><figcaption>Some ask one thing more: which calendars, a name, where you live.</figcaption></figure>
+      <figure><img src="start.jpg" width="478" height="1040" alt="The first screen. MindBerries, Start, a few things first, then it runs by itself. Under it a string going down with the sun on Your calendars and five balls: Who you plan with, How you write to them, Where questions go, School holidays, Reminders. Each has a line under it that says what it is for. At the bottom the word Later."><figcaption>Six questions on the string.</figcaption></figure>
+      <figure><img src="start-dial.jpg" width="478" height="1040" alt="An amber screen: Where questions go, an assistant gets what MindBerries knows. The large dial has eight names on its ring: Claude over the cord, then ChatGPT, Gemini, Copilot, Perplexity, Grok, Le Chat and Another one. Beside the sun on the cord: Claude, question ready, you send it."><figcaption>One question, opened. The same dial and cord as a berry.</figcaption></figure>
+      <figure><img src="start-which.jpg" width="478" height="1040" alt="After Let MindBerries read. Under Your calendars two lists of rings to tick: Where your work trips are, with Work, Family and Birthdays, and Where the family's plans are, with the same three. Then the word Done."><figcaption>Some ask one thing more: which calendars, a name, where you live.</figcaption></figure>
       <figure><img src="start-rings.jpg" width="478" height="1040" alt="Start, one to go. Four rings: Your calendars, none picked yet. Who you plan with, just you. Where questions go, questions go to ChatGPT. School holidays, no school holidays. The sun is on the last one, Reminders."><figcaption>Planning alone here, so nobody to write to. One to go.</figcaption></figure>
     </div>
     <dl class="facts">
       <dt>Your calendars</dt>
-      <dd><em>Let Berry read</em> and the phone asks once. Then tick the calendars with your work trips and the ones with the family's plans; one calendar may be ticked for both. Berry only reads. <em>Not now</em> leaves the string empty until you allow it under Set up.</dd>
+      <dd><em>Let MindBerries read</em> and the phone asks once. Then tick the calendars with your work trips and the ones with the family's plans; one calendar may be ticked for both. MindBerries only reads. <em>Not now</em> leaves the string empty until you allow it under Set up.</dd>
       <dt>Who you plan with</dt>
-      <dd><em>A partner</em>, and then their name: Berry uses it in its words. <em>Just me</em>: no berry asks you to tell anybody about a trip, and no draft is offered. A name written under Set up later turns that around.</dd>
+      <dd><em>A partner</em>, and then their name: MindBerries uses it in its words. <em>Just me</em>: no berry asks you to tell anybody about a trip, and no draft is offered. A name written under Set up later turns that around.</dd>
       <dt>How you write to them</dt>
       <dd>The messaging app a draft opens in. Not asked when you plan alone.</dd>
       <dt>Where questions go</dt>
-      <dd>The assistant that gets a question with what Berry knows.</dd>
+      <dd>The assistant that gets a question with what MindBerries knows.</dd>
       <dt>School holidays</dt>
       <dd><em>Pick where</em>: a country, then the place in it. <em>No school</em> leaves them out.</dd>
       <dt>Reminders</dt>
-      <dd><em>Remind me</em> and the phone asks once. <em>Stay quiet</em> and Berry says nothing by itself.</dd>
+      <dd><em>Remind me</em> and the phone asks once. <em>Stay quiet</em> and MindBerries says nothing by itself.</dd>
       <dt>Later</dt>
-      <dd>Under the questions. Berry starts with what is usual. Nothing was asked of the phone, so no calendar is read and no reminder comes until you say so under Set up.</dd>
+      <dd>Under the questions. MindBerries starts with what is usual. Nothing was asked of the phone, so no calendar is read and no reminder comes until you say so under Set up.</dd>
       <dt>Once more</dt>
       <dd>At the bottom of Set up: <em>Ask the first questions again</em>. What you picked stays until you pick again.</dd>
     </dl>
   </div>
   <div class="part">
     <h3>Look around first</h3>
-    <p>Under the questions stands <em>Example family</em>. One tap and Berry is filled with a family that is not yours: Alex, Sam and Noor, a trip to Berlin, a year of holidays. Everything works and nothing is kept. While it lasts, the heading of Trips, Kids, Holidays and Set up says <em>Example family</em>. <em>Leave the example</em>, at the end of Set up, brings back what is yours. The way in is there too: <em>Look around with an example family</em>.</p>
-    <p>It is there for someone who just got Berry from the store and wants to see it before letting it read a calendar. Apple's reviewer is one of them.</p>
+    <p>Under the questions stands <em>Example family</em>. One tap and MindBerries is filled with a family that is not yours: Alex, Sam and Noor, a trip to Berlin, a year of holidays. Everything works and nothing is kept. While it lasts, the heading of Trips, Kids, Holidays and Set up says <em>Example family</em>. <em>Leave the example</em>, at the end of Set up, brings back what is yours. The way in is there too: <em>Look around with an example family</em>.</p>
+    <p>It is there for someone who just got MindBerries from the store and wants to see it before letting it read a calendar. Apple's reviewer is one of them.</p>
     <div class="shots">
       <figure><img src="example.jpg" width="478" height="1040" alt="Set up in the example family. Beside the heading Set up stands Example family in small capitals. The string: Alex, partner, 1 for work, 1 for family, and so on. At the end the words Ask the first questions again and Leave the example."><figcaption>The heading says whose it is.</figcaption></figure>
     </div>
   </div>
   <div class="part">
     <h3>English and Dutch</h3>
-    <p>Berry speaks Dutch when Dutch stands before English in the languages of the iPhone, and English in every other case. To have Berry differ from the phone: the iPhone's Settings, Apps, Berry, Language. Everything turns with it: the string, the dial, the widget, the reminders, and the question for the assistant. The names of school holidays stay the way the school list gives them.</p>
+    <p>MindBerries speaks Dutch when Dutch stands before English in the languages of the iPhone, and English in every other case. To have MindBerries differ from the phone: the iPhone's Settings, Apps, MindBerries, Language. Everything turns with it: the string, the dial, the widget, the reminders, and the question for the assistant. The names of school holidays stay the way the school list gives them.</p>
     <div class="shots">
       <figure><img src="dutch.jpg" width="478" height="1040" alt="Today in Dutch. Zondag 20 december, Vandaag, the ring says Dagen. Under the string: Vertel Alex over Klantbezoek Berlijn, je vertrekt op 30 december. Plan Krokusvakantie. Kerstcadeaus. Zijn de identiteitskaarten nog geldig? Een babysit."><figcaption>Today, in Dutch.</figcaption></figure>
       <figure><img src="dutch-pull.jpg" width="478" height="1040" alt="An orange screen in Dutch: Vertel Alex over Klantbezoek Berlijn. On the ring of the dial: Schrijf naar Alex, Klaar, Niet nodig. Beside the sun on the cord: Schrijf naar Alex, een ontwerp in WhatsApp, jij verstuurt het."><figcaption>A berry opened, in Dutch.</figcaption></figure>
@@ -282,15 +283,15 @@ open FamilyRadar.xcodeproj</pre></li>
   <p class="label">Beside the questions</p>
   <ol class="steps">
     <li><h3>Calendars on the iPhone</h3>
-      <p>Berry has no sign-in of its own. It reads what the iPhone's Calendar has. Add your Google account under Settings, Apps, Calendar, Calendar Accounts, and leave Calendars on. A calendar somebody shares with you only arrives once it is ticked at calendar.google.com/calendar/syncselect.</p></li>
+      <p>MindBerries has no sign-in of its own. It reads what the iPhone's Calendar has. Add your Google account under Settings, Apps, Calendar, Calendar Accounts, and leave Calendars on. A calendar somebody shares with you only arrives once it is ticked at calendar.google.com/calendar/syncselect.</p></li>
     <li><h3>Allow calendars and notifications</h3>
-      <p>The phone asks when you say so: in the first questions, or under Set up. Berry no longer asks out of nothing when it opens. It only reads. It never changes an event.</p></li>
+      <p>The phone asks when you say so: in the first questions, or under Set up. MindBerries no longer asks out of nothing when it opens. It only reads. It never changes an event.</p></li>
     <li><h3>Set up, for work</h3>
       <p>Tick the calendars that hold your trips.</p></li>
     <li><h3>Set up, for family</h3>
       <p>Tick the calendars with the family's plans. One calendar may be ticked for both. A work dinner in the evening can then get a babysitter berry; throw it aside when it is wrong.</p></li>
     <li><h3>Partner</h3>
-      <p>The name Berry uses in its words: <em>Tell Alex about Client visit Berlin</em>. Near the end of Set up stands <em>Their number</em>: write your partner's there, and a draft opens in the chat with them. A number that starts with one 0 is taken to be from the country you picked for the school holidays.</p></li>
+      <p>The name MindBerries uses in its words: <em>Tell Alex about Client visit Berlin</em>. Near the end of Set up stands <em>Their number</em>: write your partner's there, and a draft opens in the chat with them. A number that starts with one 0 is taken to be from the country you picked for the school holidays.</p></li>
     <li><h3>Your apps</h3>
       <p>The last two rows of Set up: the messaging app your words go by, and the assistant that gets your questions. Both are in <a href="#yours">Yours to pick</a>.</p></li>
     <li><h3>Kids</h3>
@@ -376,7 +377,7 @@ open FamilyRadar.xcodeproj</pre></li>
       <dt>Tap beside the dial</dt>
       <dd>It is put away. Nothing changes.</dd>
     </dl>
-    <p>The words for your partner are in Dutch when the iPhone knows Dutch at all, also when Berry itself speaks English. The question for the assistant is in the language Berry speaks.</p>
+    <p>The words for your partner are in Dutch when the iPhone knows Dutch at all, also when MindBerries itself speaks English. The question for the assistant is in the language MindBerries speaks.</p>
   </div>
   <div class="shots">
     <figure><img src="open-tell.jpg" width="478" height="1040" alt="An orange screen. On top: Tell Alex about Client visit Berlin, you leave on 30 December. Under it a large dial of fine rings that runs off the left edge. On one ring stand the names Write to Alex, Done and Not needed in capitals; Write to Alex is at the bottom, heavier than the others. There a cord is tied to the ring with a small knot. It hangs down to a pale sun, and beside the sun stand the words Write to Alex, a draft in WhatsApp, you send it."><figcaption>A trip to tell about: a draft for Alex over the cord.</figcaption></figure>
@@ -418,7 +419,7 @@ open FamilyRadar.xcodeproj</pre></li>
       <dt>Plan Spring break</dt>
       <dd><b>On the day planning starts.</b> Done sets the holiday to Decided. Then <em>Book Spring break</em> hangs, and done sets it to Booked. Thrown aside sets it to Home.</dd>
       <dt>A present, a babysitter, a bag</dt>
-      <dd>What Berry thinks of by itself. See <a href="#thinks">Thinks ahead</a>.</dd>
+      <dd>What MindBerries thinks of by itself. See <a href="#thinks">Thinks ahead</a>.</dd>
     </dl>
   </div>
 </section>
@@ -452,7 +453,7 @@ open FamilyRadar.xcodeproj</pre></li>
     <dt>The list</dt>
     <dd>Every trip says its days and where it stands: <em>not told</em>, <em>2 to sort</em> or <em>sorted</em>. A full ball needs something. A ring is sorted. Tap a trip and the sun goes there, with the word <em>Open</em>. Tap it again and it opens.</dd>
     <dt>Also a trip</dt>
-    <dd>Long work events Berry did not take for a trip: all day, or four hours and longer. Tick one to make it a trip.</dd>
+    <dd>Long work events MindBerries did not take for a trip: all day, or four hours and longer. Tick one to make it a trip.</dd>
     <dt>The cord</dt>
     <dd>Alex <em>knows</em> or is <em>not told</em>. Pull or tap. The berry on the radar follows.</dd>
     <dt>Clashes</dt>
@@ -474,7 +475,7 @@ open FamilyRadar.xcodeproj</pre></li>
   </div>
   <dl class="facts">
     <dt>The children</dt>
-    <dd>Each is a bead on the string at the top. Tap a name and the week under it is theirs. Tap the name the sun is on to change it, or to take the child away: what was theirs alone goes with them, what they shared stays with the others. Berry learns the kids' names from here, for the rules about birthdays and babysitters.</dd>
+    <dd>Each is a bead on the string at the top. Tap a name and the week under it is theirs. Tap the name the sun is on to change it, or to take the child away: what was theirs alone goes with them, what they shared stays with the others. MindBerries learns the kids' names from here, for the rules about birthdays and babysitters.</dd>
     <dt>Add</dt>
     <dd>The ring at the end of that string. Write the name, then <em>Done</em>.</dd>
     <dt>The week</dt>
@@ -500,12 +501,12 @@ open FamilyRadar.xcodeproj</pre></li>
     <dt>Take away</dt>
     <dd>Takes the hobby out of the week.</dd>
   </dl>
-  <p>What Berry does with it: every thing shows on the radar's days, with its times, who goes and who picks up. When bringing is yours you get a reminder 45 minutes before the start. When picking up is yours you get one half an hour before the end, and it is a bead in the widget. When you are away on a trip a berry asks who does it.</p>
+  <p>What MindBerries does with it: every thing shows on the radar's days, with its times, who goes and who picks up. When bringing is yours you get a reminder 45 minutes before the start. When picking up is yours you get one half an hour before the end, and it is a bead in the widget. When you are away on a trip a berry asks who does it.</p>
 </section>
 
 <section id="holidays">
   <h2>Holidays</h2>
-  <p>The year as a ring you turn: the school holidays, long things in your calendar, and your own plans. Berry tells you when to start planning one.</p>
+  <p>The year as a ring you turn: the school holidays, long things in your calendar, and your own plans. MindBerries tells you when to start planning one.</p>
   <div class="shots">
     <figure><img src="hols.jpg" width="478" height="1040" alt="Holidays. A ring with the months inside it, from December round to November, and the word Today at the left. Thick stretches on the ring are school holidays. The sun stands at the top, on a short orange stretch in February. In the middle: 8 weeks. Under the ring: Spring break, 13 Feb to 19 Feb, in 8 weeks, in Carnival Holidays. Then the words Open, Decided, Booked, Home, with Open marked. Time to plan it. Dates and notes. No plan here."><figcaption>The year. The sun is on a plan that is still open.</figcaption></figure>
     <figure><img src="hol.jpg" width="478" height="1040" alt="The ring turned on to spring. The sun at the top is hollow, on a thick stretch in April. In the middle: 14 weeks. Under it: Spring Holidays, 29 Mar to 11 Apr, in 14 weeks, school holiday, 14 days, nothing planned. A button: Plan this one."><figcaption>Turned on to a school holiday with nothing in it.</figcaption></figure>
@@ -521,7 +522,7 @@ open FamilyRadar.xcodeproj</pre></li>
     <dt>The sun</dt>
     <dd>At the top; what is under it stands in words below the ring. It is full on a plan that still needs you, and hollow on everything else.</dd>
     <dt>A plan</dt>
-    <dd>Its name, to write in right there. Its days, how far off it is, and the school holiday it lies in. Then <em>Open</em>, <em>Decided</em>, <em>Booked</em> or <em>Home</em>, one tap, and what Berry makes of it: <em>Time to plan it</em>, <em>Plan from</em> a date, or <em>Taken care of</em>. The day to start planning stands only there, in words; nothing on the ring marks it. The ring stays on the plan you are changing, also when you settle it or move its dates.</dd>
+    <dd>Its name, to write in right there. Its days, how far off it is, and the school holiday it lies in. Then <em>Open</em>, <em>Decided</em>, <em>Booked</em> or <em>Home</em>, one tap, and what MindBerries makes of it: <em>Time to plan it</em>, <em>Plan from</em> a date, or <em>Taken care of</em>. The day to start planning stands only there, in words; nothing on the ring marks it. The ring stays on the plan you are changing, also when you settle it or move its dates.</dd>
     <dt>Plan this one</dt>
     <dd>On a school holiday or a long thing in the calendar with nothing planned. It becomes a plan of yours, with those days. See <a href="#school">School</a> for where the school holidays come from.</dd>
     <dt>Add one here</dt>
@@ -539,14 +540,14 @@ open FamilyRadar.xcodeproj</pre></li>
     <dt>Notes</dt>
     <dd>Anything you want to keep with it.</dd>
   </dl>
-  <p>What Berry does with it: a berry and an evening reminder on the day planning starts. Kids' things that stop are left out during it. A trip in it counts as a clash. Once it is decided, a berry asks about the ID cards six weeks before.</p>
+  <p>What MindBerries does with it: a berry and an evening reminder on the day planning starts. Kids' things that stop are left out during it. A trip in it counts as a clash. Once it is decided, a berry asks about the ID cards six weeks before.</p>
 </section>
 
 <section id="school">
   <h2>School</h2>
   <p>Two things come from school: the holidays every school has, and the days of your own school.</p>
   <div class="shots">
-    <figure><img src="breaks.jpg" width="478" height="1040" alt="Set up with the sun on Flanders, school holidays. A switch School holidays, Known. Below it: Looked up 20 Dec, OpenHolidays, then Winter Holidays 21 Dec to 3 Jan, Carnival Holidays 8 Feb to 14 Feb, Spring Holidays 29 Mar to 11 Apr, Summer Holidays 1 Jul to 31 Aug, All Saints Holidays 1 Nov to 7 Nov."><figcaption>The school holidays Berry knows.</figcaption></figure>
+    <figure><img src="breaks.jpg" width="478" height="1040" alt="Set up with the sun on Flanders, school holidays. A switch School holidays, Known. Below it: Looked up 20 Dec, OpenHolidays, then Winter Holidays 21 Dec to 3 Jan, Carnival Holidays 8 Feb to 14 Feb, Spring Holidays 29 Mar to 11 Apr, Summer Holidays 1 Jul to 31 Aug, All Saints Holidays 1 Nov to 7 Nov."><figcaption>The school holidays MindBerries knows.</figcaption></figure>
     <figure><img src="places.jpg" width="478" height="1040" alt="The same row after Somewhere else and Germany: a list of its states. The sun is on Baden-Württemberg with the word Pick at the right, then Bavaria, Berlin, Brandenburg, Bremen, Hamburg, Hesse."><figcaption>Somewhere else: a country, then the place in it.</figcaption></figure>
     <figure><img src="school.jpg" width="478" height="1040" alt="Set up with the sun on 13 school dates, school-scan.pdf. A button Read another, and the first dates: Instapdag nieuwe kleuters, Carnaval op school, Krokusvakantie."><figcaption>A school calendar, read from a scan.</figcaption></figure>
     <figure><img src="dates.jpg" width="478" height="1040" alt="The rest of the school dates as ticks: Pedagogische studiedag, Schoolfotograaf, Oudercontact, Zeeklassen, Paasvakantie, Facultatieve verlofdag, Hemelvaart, Schoolfeest, Schoolreis, Laatste schooldag. A button: Forget them."><figcaption>Every date it found. Tap one to leave it out.</figcaption></figure>
@@ -554,12 +555,12 @@ open FamilyRadar.xcodeproj</pre></li>
   <div class="part">
     <h3>School holidays</h3>
     <dl class="facts">
-      <dt>Berry finds them</dt>
+      <dt>MindBerries finds them</dt>
       <dd>The school holidays of where you live. It looks them up online once a month, in the language of the iPhone. For Flanders it also works them out from the rules they follow, so they are there without a connection, and the two agree.</dd>
       <dt>Somewhere else</dt>
       <dd>Under Set up, school holidays: <em>Somewhere else</em> lists the countries the public list has holidays for, yours first. A tap brings the sun to one, a second tap picks it. Then come its places: states, regions or cantons, or the kinds of school where those have their own holidays, as in Belgium and the Netherlands. A country with one calendar for everybody is picked at once. Sixteen countries are in it now: Andorra, Austria, Belgium, Czechia, Estonia, France, Germany, Liechtenstein, Lithuania, Luxembourg, the Netherlands, Poland, Portugal, Slovakia, South Africa and Switzerland. For any other country, read the school's own calendar, below.</dd>
       <dt>One holiday, several dates</dt>
-      <dd>Where a holiday starts on another day for older and younger children, Berry keeps the days all of them have off.</dd>
+      <dd>Where a holiday starts on another day for older and younger children, MindBerries keeps the days all of them have off.</dd>
       <dt>They count at once</dt>
       <dd>Without being in your list: kids' things that stop are left out, a trip in one is a clash, and the summer asks about camp 16 weeks ahead.</dd>
       <dt>Tick one to plan it</dt>
@@ -572,14 +573,14 @@ open FamilyRadar.xcodeproj</pre></li>
     <h3>The school's own calendar</h3>
     <dl class="facts">
       <dt>Pick a PDF</dt>
-      <dd>Set up, School calendar. Choose the file the school sent, from Files or iCloud. Berry reads every date in it, on the phone.</dd>
+      <dd>Set up, School calendar. Choose the file the school sent, from Files or iCloud. MindBerries reads every date in it, on the phone.</dd>
       <dt>What it reads</dt>
       <dd><em>ma 05/10/2026</em>, <em>20/11</em>, <em>15 september</em>, <em>21/12 - 03/01</em>, <em>van 2 tot en met 8 november</em>, <em>6 en 7 mei</em>, and day numbers under a month. Dutch and English. A date without a year goes to the school year the file names.</dd>
       <dt>A scan works too</dt>
       <dd>A page that is only a picture is read off the picture.</dd>
       <dt>The list</dt>
       <dd>Every date still to come, with a tick. Tap one to leave it out. <em>Read another</em> adds a second file. <em>Forget them</em> clears the list.</dd>
-      <dt>What Berry does with them</dt>
+      <dt>What MindBerries does with them</dt>
       <dd>They count as family events. They show on the radar, a trip clashes with them, and the rules read them: a studiedag asks who minds the kids, a schoolreis asks for a bag, a schoolfeest for an outfit.</dd>
     </dl>
   </div>
@@ -587,7 +588,7 @@ open FamilyRadar.xcodeproj</pre></li>
 
 <section id="yours">
   <h2>Yours to pick</h2>
-  <p>Berry is not tied to one assistant or one messaging app. The last two rows of Set up say which ones it uses. What does not change: nothing goes out by itself.</p>
+  <p>MindBerries is not tied to one assistant or one messaging app. The last two rows of Set up say which ones it uses. What does not change: nothing goes out by itself.</p>
   <div class="shots">
     <figure><img src="asks.jpg" width="478" height="1040" alt="Set up with the sun on the last row, Claude, gets your questions. Under it a list: Claude, question ready, you send it. Then ChatGPT, Gemini, Copilot and Perplexity, each with question copied, you paste it, and Grok below."><figcaption>The assistant that gets your questions.</figcaption></figure>
     <figure><img src="open-ask.jpg" width="478" height="1040" alt="An amber screen. Plan Spring break, it starts on 13 February. The dial has Ask ChatGPT over the cord, and beside the sun: Ask ChatGPT, the question is copied, you paste it."><figcaption>With ChatGPT picked, the dial says so.</figcaption></figure>
@@ -598,7 +599,7 @@ open FamilyRadar.xcodeproj</pre></li>
       <dt>Claude</dt>
       <dd>Opens on a new chat with the question in the box. You send it.</dd>
       <dt>ChatGPT, Gemini, Copilot, Perplexity, Grok, Le Chat</dt>
-      <dd>Opens on a new chat, in its app when the phone has it and in the browser when it does not. The question is copied: you paste it and send it. Their links can carry a question too, but none of their makers promise how, and some send it at once. So Berry leaves it out of the link.</dd>
+      <dd>Opens on a new chat, in its app when the phone has it and in the browser when it does not. The question is copied: you paste it and send it. Their links can carry a question too, but none of their makers promise how, and some send it at once. So MindBerries leaves it out of the link.</dd>
       <dt>Another one</dt>
       <dd>The sun draws back and the phone asks which app gets the question. It is copied as well.</dd>
     </dl>
@@ -702,7 +703,7 @@ open FamilyRadar.xcodeproj</pre></li>
 
   <div class="part">
     <h3>The phone's own model</h3>
-    <p>For an event in the next 60 days that no rule knows, Berry can ask the model that runs on the iPhone itself. It gives at most two things to arrange. Nothing leaves the phone. It needs Apple Intelligence switched on. Without it the line in Set up says <em>Rules only</em>, and the rules do all the work.</p>
+    <p>For an event in the next 60 days that no rule knows, MindBerries can ask the model that runs on the iPhone itself. It gives at most two things to arrange. Nothing leaves the phone. It needs Apple Intelligence switched on. Without it the line in Set up says <em>Rules only</em>, and the rules do all the work.</p>
   </div>
 </section>
 
@@ -722,11 +723,11 @@ open FamilyRadar.xcodeproj</pre></li>
     <dt>Set up</dt>
     <dd><em>Reminds you</em> or <em>Stays quiet</em>, and the number of days for a trip, between 3 and 90.</dd>
     <dt>Open it now and then</dt>
-    <dd>Berry sets the reminders for the next 14 days each time it is open. The widget also gets what it shows then.</dd>
+    <dd>MindBerries sets the reminders for the next 14 days each time it is open. The widget also gets what it shows then.</dd>
   </dl>
   <div class="part">
     <h3>The widget</h3>
-    <p>Add it from the Home Screen: hold an empty spot, Edit, Add Widget, Berry.</p>
+    <p>Add it from the Home Screen: hold an empty spot, Edit, Add Widget, MindBerries.</p>
     <dl class="facts">
       <dt>The ring</dt>
       <dd>Tap it and you look further: <b>Days</b>, <b>Weeks</b>, <b>Months</b>. The moon inside fills up: a crescent, half, full. A dot outside is filled where something still needs you.</dd>
@@ -747,18 +748,18 @@ open FamilyRadar.xcodeproj</pre></li>
       <dt>The sky</dt>
       <dd>Comes for eight seconds after a touch, in the color of how far you look.</dd>
       <dt>Anywhere else</dt>
-      <dd>A tap opens Berry.</dd>
+      <dd>A tap opens MindBerries.</dd>
       <dt>Open it now and then</dt>
       <dd>The widget shows what the app last wrote down. The days move on by themselves. After two days without the app it says from which day it is: <em>From 14 Dec</em>.</dd>
     </dl>
   </div>
   <div class="shots">
-    <figure><img src="widget.jpg" width="478" height="1040" alt="A Home Screen with the large Berry widget: 15 need you, Winter break in 6 days, a ring that says Days, a wire with beads across, and four berries going down: Christmas presents, Are the ID cards still valid, A babysitter, Tell Alex about Client visit Berlin. Then: And 9 more."><figcaption>Large, on a Home Screen.</figcaption></figure>
+    <figure><img src="widget.jpg" width="478" height="1040" alt="A Home Screen with the large MindBerries widget: 15 need you, Winter break in 6 days, a ring that says Days, a wire with beads across, and four berries going down: Christmas presents, Are the ID cards still valid, A babysitter, Tell Alex about Client visit Berlin. Then: And 9 more."><figcaption>Large, on a Home Screen.</figcaption></figure>
     <figure><img src="widgets.jpg" width="478" height="1040" alt="The three sizes under each other. Small: 14 need you and the first berry. Medium: the ring with Days and two berries. Large: three berries and a ring that says Alex knows about Client visit Berlin, Done, Wed 30 Dec."><figcaption>Small, medium, large. The ring in the last row is done.</figcaption></figure>
   </div>
   <div class="part">
     <h3>On the stand</h3>
-    <p>StandBy is what the iPhone shows while it stands: the Duo half open on a table, or any iPhone on its charger, on its side. Apple lets no app make a face of its own there. A face holds widgets, and when the Duo stands half open StandBy shows the face with the square widgets. So Berry brings a second widget for it: <b>Berry, on the stand</b>. It is a picture first: today as a string under the sky.</p>
+    <p>StandBy is what the iPhone shows while it stands: the Duo half open on a table, or any iPhone on its charger, on its side. Apple lets no app make a face of its own there. A face holds widgets, and when the Duo stands half open StandBy shows the face with the square widgets. So MindBerries brings a second widget for it: <b>MindBerries, on the stand</b>. It is a picture first: today as a string under the sky.</p>
     <dl class="facts">
       <dt>The sky</dt>
       <dd>The light outside. Amber around noon, deeper through the afternoon, red when the sun goes down, then night. It follows the real sunrise and sunset, so in December it is dark before five, and a winter noon is never as light as a summer one. At dusk the night comes from above and the red stays longest down by the string.</dd>
@@ -773,17 +774,17 @@ open FamilyRadar.xcodeproj</pre></li>
       <dt>The words</dt>
       <dd>One thing: what is planned next today, <em>Sam, basketball, 16:45, yours</em>. Once it runs: <em>Until 18:00, yours</em>. With nothing more planned today: the first thing that needs you. Then what comes on a later day, or <em>All clear</em>.</dd>
       <dt>Wide</dt>
-      <dd>The medium size has both: what is planned on the left, and on the right the first thing that needs you, with its berry. Tap the berry and it is taken care of. A tap anywhere else opens Berry.</dd>
+      <dd>The medium size has both: what is planned on the left, and on the right the first thing that needs you, with its berry. Tap the berry and it is taken care of. A tap anywhere else opens MindBerries.</dd>
       <dt>By itself</dt>
       <dd>Every quarter of an hour the picture is drawn again, and when something starts or ends.</dd>
       <dt>Put it there</dt>
-      <dd>With StandBy on the screen, hold the widgets to change them, add one, and choose Berry, then <em>Berry, on the stand</em>. It can go on a Home Screen too.</dd>
+      <dd>With StandBy on the screen, hold the widgets to change them, add one, and choose MindBerries, then <em>MindBerries, on the stand</em>. It can go on a Home Screen too.</dd>
     </dl>
   </div>
   <div class="shots">
     <figure><img src="stand.jpg" width="478" height="1040" alt="Eight small faces through a December day. Half past eight: a dark red sky, the sun on the left of the string, five dark berries under it. Half past nine: red. A quarter to one: amber, the sun in the middle. Three: orange. A quarter past four: red, a large sun. Five to five: the night comes from above, the words say Until 18:00, yours. A quarter past five: dark, a moon, orange berries. Half past eleven: night with stars, the moon at the right end, a ring where basketball was, and the words Are the ID cards still valid?"><figcaption>One day, from half past eight in the morning to half past eleven at night.</figcaption></figure>
     <figure><img src="stand-on.jpg" width="478" height="1040" alt="Four wide faces: half past nine, one, a quarter past four and half past seven in the evening. On the left Sam, basketball, 16:45, yours. On the right a berry and Are the ID cards still valid? Wed 23 Dec. The last one is night, with the moon and orange berries."><figcaption>Wide: what is planned on the left, what needs you on the right.</figcaption></figure>
-    <figure><img src="stand-home.jpg" width="478" height="1040" alt="A Home Screen in the simulator with the small face at the top left, in the dark: Sam, basketball, until 18:00, yours, a pale sun on the string and five orange berries under it. Beside it the sign of Berry."><figcaption>As a real widget, on the simulator's Home Screen.</figcaption></figure>
+    <figure><img src="stand-home.jpg" width="478" height="1040" alt="A Home Screen in the simulator with the small face at the top left, in the dark: Christmas presents, Friday 25 December, a pale sun on the string and five orange berries under it. Among the signs under it, that of MindBerries."><figcaption>As a real widget, on the simulator's Home Screen.</figcaption></figure>
   </div>
 </section>
 
@@ -795,7 +796,7 @@ open FamilyRadar.xcodeproj</pre></li>
   </div>
   <dl class="facts">
     <dt>The cord at the top right</dt>
-    <dd>Pull or tap it to go from light to dark and back. Berry starts in what the iPhone is set to.</dd>
+    <dd>Pull or tap it to go from light to dark and back. MindBerries starts in what the iPhone is set to.</dd>
     <dt>The sky</dt>
     <dd>Comes when you do something: pull or throw a berry, turn the ring or a dial, tap a row or a button. It goes when you let go. Sliding the sun along the string, a tap on the string and moving a list stay quiet. Days are early light, months are late light.</dd>
   </dl>
@@ -816,11 +817,11 @@ open FamilyRadar.xcodeproj</pre></li>
 <section id="know">
   <h2>Good to know</h2>
   <ul class="balls rings">
-    <li><h3>It only reads</h3><p>Berry never adds, moves or removes anything in a calendar.</p></li>
+    <li><h3>It only reads</h3><p>MindBerries never adds, moves or removes anything in a calendar.</p></li>
     <li><h3>It stays on this phone</h3><p>The kids' week, the holidays, the school dates and what you marked done are kept on the iPhone. Your partner's phone does not see them.</p></li>
-    <li><h3>One question goes out</h3><p>For the school holidays Berry asks openholidaysapi.org, a public list, for your country and a stretch of time. The place in it is picked on the phone. Nothing about you goes along. Switch it off under Set up, school holidays.</p></li>
-    <li><h3>What you send yourself</h3><p><em>Ask Claude</em> hands the question to Claude, with the names and plans it holds. <em>Write to Alex</em> hands the draft to WhatsApp. With other apps picked it is those. Both happen on your tap, and you read the words before they are sent. Berry gets no answer back: what the assistant says stays there.</p></li>
-    <li><h3>iPhone only</h3><p>Berry is for the iPhone, the Duo included. The iPad is left for later.</p></li>
+    <li><h3>One question goes out</h3><p>For the school holidays MindBerries asks openholidaysapi.org, a public list, for your country and a stretch of time. The place in it is picked on the phone. Nothing about you goes along. Switch it off under Set up, school holidays.</p></li>
+    <li><h3>What you send yourself</h3><p><em>Ask Claude</em> hands the question to Claude, with the names and plans it holds. <em>Write to Alex</em> hands the draft to WhatsApp. With other apps picked it is those. Both happen on your tap, and you read the words before they are sent. MindBerries gets no answer back: what the assistant says stays there.</p></li>
+    <li><h3>iPhone only</h3><p>MindBerries is for the iPhone, the Duo included. The iPad is left for later.</p></li>
     <li><h3>Seven days</h3><p>With a free Apple account the app has to be installed again every week. Your data stays.</p></li>
   </ul>
   <div class="part">
@@ -828,9 +829,9 @@ open FamilyRadar.xcodeproj</pre></li>
     <p>On an iPhone, on 20 December 2026: the first questions, the kids per child and the year as a ring were used, the dial of an opened berry turned with the thumb, and Claude and WhatsApp came in behind the pull of the sun with the question and the draft ready. On an open Duo that day the keyboard threw away the line being written, and the word that takes a holiday away stood under the edge of the page. Both are mended.</p>
     <p>Since then every flow is gone through from start to end by tests that find each thing by what it says, on a phone held tall and on the open Duo: 25 flows, from the menu to the first questions, written with the keyboard on the screen. One command runs all of it, <code>tools/test.sh</code>. What the tests cover, and what they cannot see, is in <code>docs/testing.md</code>.</p>
     <p>New in this version, and seen in the simulator only: the example family and Dutch. A test goes in by <em>Example family</em> from the first screen and leaves again from Set up, on both layouts. In Dutch eight screens were read on the tall phone; the open Duo and the widget in Dutch were not looked at. A test reads the code and fails when a text has no Dutch, so nothing new can stay English by accident. Every word of the Dutch is in one file, <code>Dutch.swift</code>.</p>
-    <p>For VoiceOver the large words are headings, and every control reports a name, a state and a group; that was read on thirteen screens. Nobody has listened to it on a phone, and with the menu out the small pages behind it are still read. Berry's letters do not grow with the iPhone's text size.</p>
-    <p>Seen in the simulator only: another assistant than Claude, another messaging app than WhatsApp, and school holidays by place. There a test picked Germany and then Bavaria, and the Bavarian holidays stood under the row a few seconds later. The region logic was held against what the public list answers for all sixteen countries. Not tried on any phone: ChatGPT, Gemini, Copilot, Perplexity, Grok and Le Chat opening from Berry, a draft landing in Messages, and a draft landing in Telegram. Telegram's link is one its makers do not document, so that one may turn out to do nothing; then the phone asks which app.</p>
-    <p>Everything in this manual was run in the simulator, with the example data. The school calendar was read from two made-up examples, one in text and one as a scan; real ones differ, so try yours. A test cannot say how a dial, the stretch of a hobby or the ring of the year feels under a thumb. Right after Berry is installed from the Mac a widget can take no taps at all; restarting the phone once brought them back. The face for the stand was not seen in StandBy itself, because the simulator has none. The light is worked out for Flanders, so far from there the sky is off. Not tried at all: the Lock Screen widgets, the Duo half open or turned, the Duo's outer display, VoiceOver by ear, and the phone's own model.</p>
+    <p>For VoiceOver the large words are headings, and every control reports a name, a state and a group; that was read on thirteen screens. Nobody has listened to it on a phone, and with the menu out the small pages behind it are still read. MindBerries' letters do not grow with the iPhone's text size.</p>
+    <p>Seen in the simulator only: another assistant than Claude, another messaging app than WhatsApp, and school holidays by place. There a test picked Germany and then Bavaria, and the Bavarian holidays stood under the row a few seconds later. The region logic was held against what the public list answers for all sixteen countries. Not tried on any phone: ChatGPT, Gemini, Copilot, Perplexity, Grok and Le Chat opening from MindBerries, a draft landing in Messages, and a draft landing in Telegram. Telegram's link is one its makers do not document, so that one may turn out to do nothing; then the phone asks which app.</p>
+    <p>Everything in this manual was run in the simulator, with the example data. The school calendar was read from two made-up examples, one in text and one as a scan; real ones differ, so try yours. A test cannot say how a dial, the stretch of a hobby or the ring of the year feels under a thumb. Right after MindBerries is installed from the Mac a widget can take no taps at all; restarting the phone once brought them back. The face for the stand was not seen in StandBy itself, because the simulator has none. The light is worked out for Flanders, so far from there the sky is off. Not tried at all: the Lock Screen widgets, the Duo half open or turned, the Duo's outer display, VoiceOver by ear, and the phone's own model.</p>
   </div>
 </section>
 
