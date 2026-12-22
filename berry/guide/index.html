@@ -175,7 +175,7 @@ pre { margin: 4px 0; font: 400 13px/1.7 var(--mono); color: var(--ink); white-sp
 <a class="home" href="../../" aria-label="Jos, home"><span class="home-hang"><span class="home-word">Jos</span></span></a>
 
 <header>
-  <p class="label">User manual · version 0.21 · 20 December 2026</p>
+  <p class="label">User manual · version 0.22 · 22 December 2026</p>
   <h1>MindBerries</h1>
   <p class="say">What still needs arranging, hung on the day to do it.</p>
   <p>MindBerries reads the calendars on your iPhone. It finds your work trips and holds them against the family's plans and the kids' week. It also thinks of what comes before an event: a present, a babysitter, a bag to pack. Each of those hangs as a berry on a string. You pull it off when it is done.</p>
@@ -722,8 +722,10 @@ open FamilyRadar.xcodeproj</pre></li>
     <dd>A trip not told within 21 days of leaving. A clash within 14 days. A holiday with half its planning time gone. A berry of today whose event is three days off or less.</dd>
     <dt>Set up</dt>
     <dd><em>Reminds you</em> or <em>Stays quiet</em>, and the number of days for a trip, between 3 and 90.</dd>
-    <dt>Open it now and then</dt>
-    <dd>MindBerries sets the reminders for the next 14 days each time it is open. The widget also gets what it shows then.</dd>
+    <dt>When it reads the calendar</dt>
+    <dd>Each time you open MindBerries or come back to it, and at once when the calendar changes while it is on the screen. It reads the iPhone's own calendar, so a change made in Google arrives when the phone has fetched it. The reminders for the next 14 days are set then, and the widget gets what it shows.</dd>
+    <dt>While it is away</dt>
+    <dd>The phone wakes MindBerries now and then to read the calendar again. The phone picks the moments: never within the hour, more often for an app you open often, and not at all with Background App Refresh off or in Low Power Mode. Open it yourself when something has to be on the widget now.</dd>
   </dl>
   <div class="part">
     <h3>The widget</h3>
@@ -750,7 +752,7 @@ open FamilyRadar.xcodeproj</pre></li>
       <dt>Anywhere else</dt>
       <dd>A tap opens MindBerries.</dd>
       <dt>Open it now and then</dt>
-      <dd>The widget shows what the app last wrote down. The days move on by themselves. After two days without the app it says from which day it is: <em>From 14 Dec</em>.</dd>
+      <dd>The widget shows what the app last wrote down, open or woken by the phone. The days move on by themselves. After two days without the app it says from which day it is: <em>From 14 Dec</em>.</dd>
     </dl>
   </div>
   <div class="shots">
@@ -826,6 +828,7 @@ open FamilyRadar.xcodeproj</pre></li>
   </ul>
   <div class="part">
     <h3>Not tried yet</h3>
+    <p>Not seen at work: the reading while MindBerries is away. Only an iPhone wakes an app like that, and the simulator refuses. How often a phone does it differs from phone to phone.</p>
     <p>On an iPhone, on 20 December 2026: the first questions, the kids per child and the year as a ring were used, the dial of an opened berry turned with the thumb, and Claude and WhatsApp came in behind the pull of the sun with the question and the draft ready. On an open Duo that day the keyboard threw away the line being written, and the word that takes a holiday away stood under the edge of the page. Both are mended.</p>
     <p>Since then every flow is gone through from start to end by tests that find each thing by what it says, on a phone held tall and on the open Duo: 25 flows, from the menu to the first questions, written with the keyboard on the screen. One command runs all of it, <code>tools/test.sh</code>. What the tests cover, and what they cannot see, is in <code>docs/testing.md</code>.</p>
     <p>New in this version, and seen in the simulator only: the example family and Dutch. A test goes in by <em>Example family</em> from the first screen and leaves again from Set up, on both layouts. In Dutch eight screens were read on the tall phone; the open Duo and the widget in Dutch were not looked at. A test reads the code and fails when a text has no Dutch, so nothing new can stay English by accident. Every word of the Dutch is in one file, <code>Dutch.swift</code>.</p>
