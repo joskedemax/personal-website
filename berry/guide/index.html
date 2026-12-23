@@ -175,7 +175,7 @@ pre { margin: 4px 0; font: 400 13px/1.7 var(--mono); color: var(--ink); white-sp
 <a class="home" href="../../" aria-label="Jos, home"><span class="home-hang"><span class="home-word">Jos</span></span></a>
 
 <header>
-  <p class="label">User manual · version 0.22 · 22 December 2026</p>
+  <p class="label">User manual · version 0.23 · 23 December 2026</p>
   <h1>MindBerries</h1>
   <p class="say">What still needs arranging, hung on the day to do it.</p>
   <p>MindBerries reads the calendars on your iPhone. It finds your work trips and holds them against the family's plans and the kids' week. It also thinks of what comes before an event: a present, a babysitter, a bag to pack. Each of those hangs as a berry on a string. You pull it off when it is done.</p>
@@ -241,7 +241,7 @@ open FamilyRadar.xcodeproj</pre></li>
     <p>The first time MindBerries opens, the string holds six questions. Each one opens like a berry: turn the dial to an answer and pull the cord. Answered, it is a ring that says what you picked. After the last one the day hangs there.</p>
     <div class="shots">
       <figure><img src="start.jpg" width="478" height="1040" alt="The first screen. MindBerries, Start, a few things first, then it runs by itself. Under it a string going down with the sun on Your calendars and five balls: Who you plan with, How you write to them, Where questions go, School holidays, Reminders. Each has a line under it that says what it is for. At the bottom the word Later."><figcaption>Six questions on the string.</figcaption></figure>
-      <figure><img src="start-dial.jpg" width="478" height="1040" alt="An amber screen: Where questions go, an assistant gets what MindBerries knows. The large dial has eight names on its ring: Claude over the cord, then ChatGPT, Gemini, Copilot, Perplexity, Grok, Le Chat and Another one. Beside the sun on the cord: Claude, question ready, you send it."><figcaption>One question, opened. The same dial and cord as a berry.</figcaption></figure>
+      <figure><img src="start-dial.jpg" width="478" height="1040" alt="An amber screen: Where questions go, an assistant gets what you ask, no more. The large dial has eight names on its ring: Claude over the cord, then ChatGPT, Gemini, Copilot, Perplexity, Grok, Le Chat and Another one. Beside the sun on the cord: Claude, question ready, you send it."><figcaption>One question, opened. The same dial and cord as a berry.</figcaption></figure>
       <figure><img src="start-which.jpg" width="478" height="1040" alt="After Let MindBerries read. Under Your calendars two lists of rings to tick: Where your work trips are, with Work, Family and Birthdays, and Where the family's plans are, with the same three. Then the word Done."><figcaption>Some ask one thing more: which calendars, a name, where you live.</figcaption></figure>
       <figure><img src="start-rings.jpg" width="478" height="1040" alt="Start, one to go. Four rings: Your calendars, none picked yet. Who you plan with, just you. Where questions go, questions go to ChatGPT. School holidays, no school holidays. The sun is on the last one, Reminders."><figcaption>Planning alone here, so nobody to write to. One to go.</figcaption></figure>
     </div>
@@ -253,7 +253,7 @@ open FamilyRadar.xcodeproj</pre></li>
       <dt>How you write to them</dt>
       <dd>The messaging app a draft opens in. Not asked when you plan alone.</dd>
       <dt>Where questions go</dt>
-      <dd>The assistant that gets a question with what MindBerries knows.</dd>
+      <dd>The assistant that gets your questions. A question holds the one thing you ask about, no more.</dd>
       <dt>School holidays</dt>
       <dd><em>Pick where</em>: a country, then the place in it. <em>No school</em> leaves them out.</dd>
       <dt>Reminders</dt>
@@ -367,7 +367,7 @@ open FamilyRadar.xcodeproj</pre></li>
       <dt>Pull the cord</dt>
       <dd>It does what stands over it. A tap on the sun does the same.</dd>
       <dt>Ask Claude</dt>
-      <dd>On everything there is something to work out: a holiday to plan, a present, a babysitter, the ID cards, a clash. The sun goes up the cord into the middle of the dial and grows there. Then it shoots to the right edge, takes hold, and pulls across the screen, large and soft by now, and behind it Claude comes in on a new chat with a question in the box. The question holds the berry, what you want, today's date, the country you live in, your partner's name and the kids' names, what is planned in the coming days, and what else still hangs. It is on the clipboard too, to paste when the box stays empty. With another assistant picked under Set up the name on the dial is that one, and it opens on a new chat with the question copied for you to paste.</dd>
+      <dd>On everything there is something to work out: a holiday to plan, a present, a babysitter, the ID cards, a clash. The sun goes up the cord into the middle of the dial and grows there. Then it shoots to the right edge, takes hold, and pulls across the screen, large and soft by now, and behind it Claude comes in on a new chat with a question in the box. The question holds the berry, what you want and today's date. For a holiday, a camp, the ID cards and the like it also says the country you live in and how many kids there are. No names but the ones in the berry itself, and nothing of the rest of the radar. It is on the clipboard too, to paste when the box stays empty. With another assistant picked under Set up the name on the dial is that one, and it opens on a new chat with the question copied for you to paste.</dd>
       <dt>Write to Alex</dt>
       <dd>On a trip to tell about and on what a trip runs into. The sun goes out the same way, and WhatsApp opens with a few words ready: when you are away and what it clashes with. With their number under Set up it opens in the chat with them; without one WhatsApp asks which chat. Without WhatsApp the sun draws back and the words go to the share sheet. With Messages or Telegram picked under Set up the draft opens there.</dd>
       <dt>Coming back</dt>
@@ -704,6 +704,7 @@ open FamilyRadar.xcodeproj</pre></li>
   <div class="part">
     <h3>The phone's own model</h3>
     <p>For an event in the next 60 days that no rule knows, MindBerries can ask the model that runs on the iPhone itself. It gives at most two things to arrange. Nothing leaves the phone. It needs Apple Intelligence switched on. Without it the line in Set up says <em>Rules only</em>, and the rules do all the work.</p>
+    <p>The same model looks at a question before it goes out, while the dial stands there. Of the other open things of the same trip, event or holiday it picks at most three the question cannot do without, and for a thing no rule has words for it writes what you want. Only things of the same occasion are ever shown to it, and what it does not pick stays on the phone. Is it not ready when you pull the cord, or is there no model: then the question goes with the thing alone.</p>
   </div>
 </section>
 
@@ -822,12 +823,13 @@ open FamilyRadar.xcodeproj</pre></li>
     <li><h3>It only reads</h3><p>MindBerries never adds, moves or removes anything in a calendar.</p></li>
     <li><h3>It stays on this phone</h3><p>The kids' week, the holidays, the school dates and what you marked done are kept on the iPhone. Your partner's phone does not see them.</p></li>
     <li><h3>One question goes out</h3><p>For the school holidays MindBerries asks openholidaysapi.org, a public list, for your country and a stretch of time. The place in it is picked on the phone. Nothing about you goes along. Switch it off under Set up, school holidays.</p></li>
-    <li><h3>What you send yourself</h3><p><em>Ask Claude</em> hands the question to Claude, with the names and plans it holds. <em>Write to Alex</em> hands the draft to WhatsApp. With other apps picked it is those. Both happen on your tap, and you read the words before they are sent. MindBerries gets no answer back: what the assistant says stays there.</p></li>
+    <li><h3>What you send yourself</h3><p><em>Ask Claude</em> hands Claude a question about one berry: the thing, what you want and the date, with the country and the number of kids only where they matter. <em>Write to Alex</em> hands the draft to WhatsApp. With other apps picked it is those. Both happen on your tap, and you read the words before they are sent. MindBerries gets no answer back: what the assistant says stays there.</p></li>
     <li><h3>iPhone only</h3><p>MindBerries is for the iPhone, the Duo included. The iPad is left for later.</p></li>
     <li><h3>Seven days</h3><p>With a free Apple account the app has to be installed again every week. Your data stays.</p></li>
   </ul>
   <div class="part">
     <h3>Not tried yet</h3>
+    <p>Not seen at work: the phone's model on a question. The simulator has no model that answers. What goes out without it was read for every berry of the example family, in English and in Dutch.</p>
     <p>Not seen at work: the reading while MindBerries is away. Only an iPhone wakes an app like that, and the simulator refuses. How often a phone does it differs from phone to phone.</p>
     <p>On an iPhone, on 20 December 2026: the first questions, the kids per child and the year as a ring were used, the dial of an opened berry turned with the thumb, and Claude and WhatsApp came in behind the pull of the sun with the question and the draft ready. On an open Duo that day the keyboard threw away the line being written, and the word that takes a holiday away stood under the edge of the page. Both are mended.</p>
     <p>Since then every flow is gone through from start to end by tests that find each thing by what it says, on a phone held tall and on the open Duo: 25 flows, from the menu to the first questions, written with the keyboard on the screen. One command runs all of it, <code>tools/test.sh</code>. What the tests cover, and what they cannot see, is in <code>docs/testing.md</code>.</p>
